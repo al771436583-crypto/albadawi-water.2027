@@ -1,0 +1,31 @@
+{
+  "id": "./",
+  "name": "مشروع عبدالحميد البدوي للمياه الصحية",
+  "short_name": "البدوي للمياه",
+  "description": "نظام إدارة قراءات المياه والفواتير والتحصيل وكشوفات الحساب",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "background_color": "#f0f4f8",
+  "theme_color": "#0f4c81",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

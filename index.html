@@ -1,0 +1,2784 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مشروع عبدالحميد البدوي للمياه الصحية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    
+    <style>
+        :root {
+            --primary: #0f4c81;
+            --primary-light: #1e6cb0;
+            --secondary: #00a896;
+            --bg: #f0f4f8;
+            --card: #ffffff;
+            --text: #1e293b;
+            --border: #cbd5e1;
+            --danger: #dc2626;
+            --success: #16a34a;
+            --whatsapp: #25d366;
+            --whatsapp-dark: #128c7e;
+            --warning: #d97706;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .mobile-header {
+            display: none;
+            background: linear-gradient(90deg, var(--primary) 0%, #092e50 100%);
+            color: white;
+            padding: 12px 15px;
+            align-items: center;
+            justify-content: space-between;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 200;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .mobile-header h2 {
+            font-size: 0.95rem;
+            font-weight: 800;
+        }
+
+        .menu-toggle-btn {
+            background: rgba(255,255,255,0.15);
+            border: none;
+            color: white;
+            font-size: 1.3rem;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 140;
+        }
+
+        .sidebar-overlay.show {
+            display: block;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, var(--primary) 0%, #092e50 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 10px;
+            position: fixed;
+            right: 0;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 150;
+            transition: transform 0.3s ease;
+        }
+
+        .brand {
+            text-align: center;
+            padding-bottom: 18px;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+            margin-bottom: 18px;
+        }
+
+        .brand i {
+            font-size: 2.2rem;
+            color: #38bdf8;
+            margin-bottom: 6px;
+        }
+
+        .brand h2 {
+            font-size: 1rem;
+            font-weight: 800;
+            line-height: 1.4;
+        }
+
+        .brand p {
+            font-size: 0.75rem;
+            color: #cbd5e1;
+            margin-top: 4px;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: #e2e8f0;
+            padding: 12px 14px;
+            text-align: right;
+            font-size: 0.92rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 6px;
+            transition: all 0.2s;
+            width: 100%;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+        }
+
+        .nav-btn.active {
+            border-right: 4px solid #38bdf8;
+        }
+
+        .main-content {
+            margin-right: 260px;
+            flex: 1;
+            padding: 22px;
+            width: calc(100% - 260px);
+        }
+
+        .topbar {
+            background: var(--card);
+            padding: 14px 18px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .period-selectors {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .period-selectors select, .search-box input {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            outline: none;
+            background: white;
+        }
+
+        .search-box {
+            position: relative;
+            width: 300px;
+            max-width: 100%;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding-left: 35px;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .stat-card {
+            background: var(--card);
+            padding: 16px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            border-right: 5px solid var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-card.green { border-color: var(--success); }
+        .stat-card.red { border-color: var(--danger); }
+        .stat-card.orange { border-color: var(--warning); }
+        .stat-card.cyan { border-color: var(--secondary); }
+
+        .stat-info h4 {
+            font-size: 0.82rem;
+            color: #64748b;
+            margin-bottom: 4px;
+        }
+
+        .stat-info h2 {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .stat-icon {
+            font-size: 1.8rem;
+            opacity: 0.2;
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-box {
+            background: var(--card);
+            padding: 16px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            margin-bottom: 18px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .card-header h3 {
+            font-size: 1.05rem;
+        }
+
+        .btn {
+            padding: 9px 14px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            transition: 0.2s;
+            text-decoration: none;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-light); }
+        .btn-success { background: var(--success); color: white; }
+        .btn-whatsapp { background: var(--whatsapp); color: white; }
+        .btn-whatsapp:hover { background: var(--whatsapp-dark); }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-warning { background: var(--warning); color: white; }
+        .btn-outline { background: white; border: 1px solid var(--border); color: var(--text); }
+
+        .table-responsive {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 8px;
+        }
+
+        table.data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            min-width: 750px;
+        }
+
+        table.data-table th, table.data-table td {
+            border: 1px solid var(--border);
+            padding: 8px 6px;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        table.data-table th {
+            background-color: #f1f5f9;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .table-input {
+            width: 80px;
+            padding: 6px 4px;
+            border: 1px solid #94a3b8;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .table-input:focus {
+            border-color: var(--primary);
+            background: #eff6ff;
+            outline: none;
+        }
+
+        .badge {
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.76rem;
+            font-weight: 700;
+        }
+
+        .badge-active { background: #dcfce7; color: #166534; }
+        .badge-stopped { background: #fee2e2; color: #991b1b; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.55);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .modal.show { display: flex; }
+
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 520px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .form-group.full { grid-column: span 2; }
+
+        .form-group label {
+            font-size: 0.84rem;
+            font-weight: 700;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            padding: 9px 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.92rem;
+            width: 100%;
+        }
+
+        .wa-preview-box {
+            background: #e7ffdb;
+            border: 1px solid #86efac;
+            border-radius: 10px;
+            padding: 14px;
+            font-size: 0.9rem;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            color: #064e3b;
+            margin-top: 10px;
+        }
+
+        .invoices-preview-wrapper {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            background: #cbd5e1;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .invoices-preview-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            min-width: 210mm;
+        }
+
+        .a4-portrait-sheet {
+            width: 210mm;
+            height: 297mm;
+            background: white;
+            padding: 5mm 8mm;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            page-break-after: always;
+            break-after: page;
+        }
+
+        .invoice-box {
+            height: 92mm;
+            border: 1.5px solid #000;
+            border-radius: 6px;
+            padding: 4px 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            page-break-inside: avoid;
+            break-inside: avoid;
+            background: #fff;
+            position: relative;
+        }
+
+        .cut-line {
+            width: 100%;
+            border-top: 1.5px dashed #475569;
+            position: relative;
+            margin: 1mm 0;
+            text-align: center;
+        }
+        .cut-line::after {
+            content: "✂ قص هنا";
+            position: absolute;
+            top: -9px;
+            left: 15px;
+            background: white;
+            padding: 0 5px;
+            font-size: 9px;
+            color: #475569;
+        }
+
+        .inv-header {
+            display: grid;
+            grid-template-columns: 1.2fr 1.2fr 1.4fr;
+            align-items: center;
+            border-bottom: 1.5px solid #000;
+            padding-bottom: 3px;
+            gap: 5px;
+        }
+
+        .inv-right-text {
+            font-size: 9.5px;
+            font-weight: 700;
+            line-height: 1.35;
+        }
+
+        .inv-center-box {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .inv-logo-img {
+            height: 26px;
+            object-fit: contain;
+            margin-bottom: 2px;
+        }
+
+        .inv-title-badge {
+            border: 1.5px solid #000;
+            background: #f1f5f9;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 10.5px;
+            font-weight: 800;
+        }
+
+        .inv-meta-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 8.5px;
+        }
+
+        .inv-meta-table th, .inv-meta-table td {
+            border: 1px solid #000;
+            padding: 1px 3px;
+            text-align: center;
+        }
+        .inv-meta-table th { background: #e2e8f0; font-weight: 700; }
+
+        .inv-sub-row {
+            display: grid;
+            grid-template-columns: 2.2fr 1fr;
+            gap: 8px;
+            margin: 3px 0;
+        }
+
+        .inv-sub-box {
+            border: 1.5px solid #000;
+            border-radius: 4px;
+            padding: 3px 8px;
+            font-size: 11px;
+            font-weight: 800;
+            background: #f8fafc;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .inv-note-box {
+            border: 1px solid #000;
+            border-radius: 4px;
+            padding: 3px 6px;
+            font-size: 9.5px;
+            display: flex;
+            align-items: center;
+        }
+
+        .inv-calc-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 9.5px;
+        }
+
+        .inv-calc-table th, .inv-calc-table td {
+            border: 1px solid #000;
+            padding: 2px 3px;
+            text-align: center;
+        }
+
+        .inv-calc-table th {
+            background: #e2e8f0;
+            font-weight: 800;
+        }
+
+        .inv-calc-table td {
+            font-weight: 700;
+            font-size: 10.5px;
+        }
+
+        .inv-paid-row {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 8px;
+            margin-top: 3px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .inv-paid-box {
+            border: 1.5px solid #000;
+            padding: 2px 8px;
+            border-radius: 4px;
+            background: #f1f5f9;
+        }
+
+        .inv-footer {
+            border-top: 1px dashed #000;
+            padding-top: 2px;
+            margin-top: 2px;
+        }
+
+        .inv-warning {
+            font-size: 8.2px;
+            font-weight: 700;
+            text-align: center;
+            color: #000;
+            margin-bottom: 3px;
+        }
+
+        .inv-signatures {
+            display: flex;
+            justify-content: space-between;
+            font-size: 9.5px;
+            font-weight: 700;
+            padding: 0 10px;
+        }
+
+        .report-header-print {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr 1fr;
+            align-items: center;
+            border: 2px solid #000;
+            padding: 10px;
+            margin-bottom: 10px;
+            background: #f8fafc;
+            min-width: 750px;
+        }
+
+        @media (max-width: 900px) {
+            .mobile-header {
+                display: flex;
+            }
+            .sidebar {
+                transform: translateX(100%);
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-right: 0;
+                width: 100%;
+                padding: 70px 12px 20px 12px;
+            }
+            .search-box {
+                width: 100%;
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .form-group.full {
+                grid-column: span 1;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media print {
+            body { background: white; }
+            .sidebar, .topbar, .mobile-header, .sidebar-overlay, .no-print { display: none !important; }
+            .main-content { margin: 0 !important; padding: 0 !important; width: 100% !important; }
+            .card-box { box-shadow: none; padding: 0; margin: 0; }
+            .invoices-preview-wrapper { background: white; padding: 0; overflow: visible; }
+            .invoices-preview-container { background: white; padding: 0; gap: 0; }
+            .a4-portrait-sheet {
+                box-shadow: none;
+                margin: 0;
+                padding: 4mm 6mm;
+                width: 210mm;
+                height: 296mm;
+            }
+            table.data-table { min-width: 100%; }
+            table.data-table th, table.data-table td {
+                border: 1px solid #000 !important;
+                padding: 4px !important;
+                font-size: 10px !important;
+            }
+        }
+    </style>
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/svg+xml" href="./icon.svg">
+    <meta name="theme-color" content="#0f4c81">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="apple-touch-icon" href="./icon-192.png">
+</head>
+<body>
+
+    <div class="mobile-header no-print">
+        <button class="menu-toggle-btn" onclick="toggleMobileSidebar()">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+        <h2 id="mobileBrandTitle">مشروع عبدالحميد البدوي للمياه</h2>
+        <span style="font-size: 0.8rem; background: rgba(255,255,255,0.2); padding: 3px 8px; border-radius: 5px;" id="mobilePeriodBadge">ديسمبر 2026</span>
+    </div>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleMobileSidebar()"></div>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <i class="fa-solid fa-faucet-drip"></i>
+            <h2 id="sidebarBrandTitle">مشروع عبدالحميد البدوي للمياه الصحية</h2>
+            <p id="sidebarBrandSub">بني الحارث - بير الغدير | ت: 777226245</p>
+        </div>
+
+        <button class="nav-btn active" onclick="switchTab('dashboard', this)">
+            <i class="fa-solid fa-chart-pie"></i> لوحة التحكم الرئيسية
+        </button>
+        <button class="nav-btn" onclick="switchTab('subscribers', this)">
+            <i class="fa-solid fa-users"></i> قاعدة بيانات المشتركين
+        </button>
+        <button class="nav-btn" onclick="switchTab('monthly-entry', this)">
+            <i class="fa-solid fa-gauge-high"></i> الإدخال النصف شهري والتحصيل (24 دورة/سنة)
+        </button>
+        <button class="nav-btn" onclick="switchTab('whatsapp-center', this)">
+            <i class="fa-brands fa-whatsapp"></i> إشعارات الواتساب للمشتركين
+        </button>
+        <button class="nav-btn" onclick="switchTab('monthly-report', this)">
+            <i class="fa-solid fa-file-invoice"></i> الكشوفات الشهرية (A4 أفقي)
+        </button>
+        <button class="nav-btn" onclick="switchTab('invoices-print', this)">
+            <i class="fa-solid fa-print"></i> طباعة الفواتير (3/صفحة)
+        </button>
+        <button class="nav-btn" onclick="switchTab('sub-statement', this)">
+            <i class="fa-solid fa-clock-rotate-left"></i> كشف حساب مشترك تراكمي
+        </button>
+        <button class="nav-btn" onclick="switchTab('project-financials', this)">
+            <i class="fa-solid fa-scale-balanced"></i> كشف نصف سنوي وختامي للمشروع
+        </button>
+        <button class="nav-btn" onclick="switchTab('settings', this)">
+            <i class="fa-solid fa-gear"></i> الإعدادات والنسخ الاحتياطي
+        </button>
+    </aside>
+
+    <main class="main-content">
+        <div class="topbar">
+            <div class="period-selectors">
+                <label><i class="fa-regular fa-calendar-days"></i> السنة:</label>
+                <select id="globalYear" onchange="refreshAllViews()">
+                    <option value="2025">2025</option>
+                    <option value="2026" selected>2026</option>
+                    <option value="2027">2027</option>
+                    <option value="2028">2028</option>
+                </select>
+
+                <label>الشهر:</label>
+                <select id="globalMonth" onchange="refreshAllViews()">
+                    <option value="1">يناير (1)</option>
+                    <option value="2">فبراير (2)</option>
+                    <option value="3">مارس (3)</option>
+                    <option value="4">أبريل (4)</option>
+                    <option value="5">مايو (5)</option>
+                    <option value="6">يونيو (6)</option>
+                    <option value="7">يوليو (7)</option>
+                    <option value="8">أغسطس (8)</option>
+                    <option value="9">سبتمبر (9)</option>
+                    <option value="10">أكتوبر (10)</option>
+                    <option value="11">نوفمبر (11)</option>
+                    <option value="12" selected>ديسمبر (12)</option>
+                </select>
+
+                <label>الدورة (نصف شهرية):</label>
+                <select id="globalCycle" onchange="refreshAllViews()">
+                    <option value="1">الدورة الأولى (1 - 15)</option>
+                    <option value="2">الدورة الثانية (16 - نهاية الشهر)</option>
+                </select>
+                <span id="cycleAnnualBadge" style="font-size:0.78rem; font-weight:800; background:#e0f2fe; color:#0369a1; padding:4px 8px; border-radius:6px;">دورة 23 / 24</span>
+            </div>
+
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; flex:1; justify-content:flex-end;">
+                <button class="btn btn-outline" style="padding:8px 11px; font-size:0.84rem;" onclick="openProjectHeaderModal()" title="تعديل اسم المشروع وبيانات الترويسة">
+                    <i class="fa-solid fa-pen-to-square" style="color:var(--primary)"></i> بيانات المشروع والترويسة
+                </button>
+                <div class="search-box">
+                    <input type="text" id="globalSearch" placeholder="بحث سريع (الاسم، رقم العداد، م)..." onkeyup="handleGlobalSearch()">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- 1. لوحة التحكم الرئيسية -->
+        <section id="dashboard" class="section active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h4>إجمالي المشتركين</h4>
+                        <h2 id="statTotalSubs">0</h2>
+                    </div>
+                    <i class="fa-solid fa-users stat-icon"></i>
+                </div>
+                <div class="stat-card cyan">
+                    <div class="stat-info">
+                        <h4>استهلاك الشهر (وحدة)</h4>
+                        <h2 id="statTotalUnits">0</h2>
+                    </div>
+                    <i class="fa-solid fa-droplet stat-icon"></i>
+                </div>
+                <div class="stat-card orange">
+                    <div class="stat-info">
+                        <h4>إجمالي المستحق (ريال)</h4>
+                        <h2 id="statTotalDue">0</h2>
+                    </div>
+                    <i class="fa-solid fa-file-invoice-dollar stat-icon"></i>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-info">
+                        <h4>المبالغ المحصلة (ريال)</h4>
+                        <h2 id="statTotalPaid">0</h2>
+                    </div>
+                    <i class="fa-solid fa-hand-holding-dollar stat-icon"></i>
+                </div>
+                <div class="stat-card red">
+                    <div class="stat-info">
+                        <h4>إجمالي المتأخرات (ريال)</h4>
+                        <h2 id="statTotalArrears">0</h2>
+                    </div>
+                    <i class="fa-solid fa-circle-exclamation stat-icon"></i>
+                </div>
+            </div>
+
+            <div class="card-box">
+                <div class="card-header">
+                    <h3><i class="fa-solid fa-bolt"></i> اختصارات سريعة</h3>
+                </div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="btn btn-primary" onclick="openSubModal()"><i class="fa-solid fa-user-plus"></i> إضافة مشترك</button>
+                    <button class="btn btn-success" onclick="switchTab('monthly-entry', document.querySelectorAll('.nav-btn')[2])"><i class="fa-solid fa-pen-to-square"></i> إدخال القراءات</button>
+                    <button class="btn btn-whatsapp" onclick="switchTab('whatsapp-center', document.querySelectorAll('.nav-btn')[3])"><i class="fa-brands fa-whatsapp"></i> إشعارات الواتساب</button>
+                    <button class="btn btn-warning" onclick="switchTab('invoices-print', document.querySelectorAll('.nav-btn')[5])"><i class="fa-solid fa-print"></i> طباعة الفواتير</button>
+                    <button class="btn btn-outline" onclick="exportBackupJSON()"><i class="fa-solid fa-download"></i> نسخة احتياطية</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. قاعدة بيانات المشتركين -->
+        <section id="subscribers" class="section">
+            <div class="card-box">
+                <div class="card-header">
+                    <h3><i class="fa-solid fa-users"></i> قائمة المشتركين</h3>
+                    <button class="btn btn-primary" onclick="openSubModal()"><i class="fa-solid fa-plus"></i> إضافة مشترك جديد</button>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>م</th>
+                                <th>اسم المشترك</th>
+                                <th>رقم العداد</th>
+                                <th>عنوان السكن / الحارة</th>
+                                <th>رقم التلفون</th>
+                                <th>حالة العداد</th>
+                                <th>تاريخ الاشتراك</th>
+                                <th>الرصيد الافتتاحي</th>
+                                <th>إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="subscribersTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. الإدخال الشهري السريع -->
+        <section id="monthly-entry" class="section">
+            <div class="card-box">
+                <div class="card-header">
+                    <h3><i class="fa-solid fa-gauge-high"></i> القراءات والتحصيل: <span id="entryPeriodTitle" style="color:var(--primary)"></span></h3>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button class="btn btn-outline" onclick="carryOverAllPrevious()"><i class="fa-solid fa-rotate"></i> ترحيل من الشهر السابق</button>
+                        <button class="btn btn-success" onclick="saveMonthlyReadings()"><i class="fa-solid fa-floppy-disk"></i> حفظ الكل</button>
+                    </div>
+                </div>
+                <p style="font-size: 0.82rem; color: #64748b; margin-bottom: 10px;">
+                    * اسحب الجدول يميناً ويساراً. سعر الوحدة: <strong id="currentUnitPriceDisplay">850</strong> ريال.
+                </p>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>م</th>
+                                <th>اسم المشترك</th>
+                                <th>رقم العداد</th>
+                                <th>الحالة</th>
+                                <th>القراءة السابقة</th>
+                                <th>القراءة الجديدة</th>
+                                <th>الاستهلاك</th>
+                                <th>قيمة الاستهلاك</th>
+                                <th>إجمالي الدورة السابقة</th>
+                                <th>المستلم للدورة السابقة</th>
+                                <th>متأخرات سابقة</th>
+                                <th>أخرى</th>
+                                <th>الإجمالي المستحق</th>
+                                <th>المبلغ المسلم</th>
+                                <th>تاريخ السداد</th>
+                                <th>ملاحظات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="monthlyEntryTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. قسم إشعارات الواتساب للمشتركين -->
+        <section id="whatsapp-center" class="section">
+            <div class="card-box">
+                <div class="card-header">
+                    <h3><i class="fa-brands fa-whatsapp" style="color:var(--whatsapp-dark)"></i> إرسال فواتير وإشعارات الواتساب (<span id="waPeriodLabel"></span>)</h3>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <select id="waFilterType" onchange="renderWhatsAppList()" style="padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border); font-weight: 700;">
+                            <option value="ALL">جميع المشتركين</option>
+                            <option value="UNSENT">لم تُرسل لهم الرسالة بعد فقط</option>
+                            <option value="SENT">تم الإرسال لهم مسبقاً فقط</option>
+                            <option value="UNPAID">المشتركون الذين عليهم متبقي / مستحقات فقط</option>
+                        </select>
+                        <button class="btn btn-outline" onclick="copyAllWhatsAppMessages()"><i class="fa-regular fa-copy"></i> نسخ جميع الرسائل</button>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label>قالب رسالة الواتساب (يمكنك التعديل والرموز تُستبدل تلقائياً لكل مشترك):</label>
+                    <textarea id="waTemplateInput" rows="5" oninput="saveWaTemplate(); renderWhatsAppList();"></textarea>
+                    <small style="color:#64748b;">
+                        الرموز المتاحة: <code>{الاسم}</code>، <code>{العداد}</code>، <code>{الشهر}</code>، <code>{السنة}</code>، <code>{السابقة}</code>، <code>{الجديدة}</code>، <code>{الوحدات}</code>، <code>{القيمة}</code>، <code>{المتأخرات}</code>، <code>{الإجمالي}</code>، <code>{المسلم}</code>، <code>{المتبقي}</code>
+                    </small>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>م</th>
+                                <th>المشترك</th>
+                                <th>رقم التلفون</th>
+                                <th>الوحدات</th>
+                                <th>الإجمالي المستحق</th>
+                                <th>المسلم</th>
+                                <th>المتبقي</th>
+                                <th>حالة الإرسال</th>
+                                <th>إرسال / معاينة</th>
+                            </tr>
+                        </thead>
+                        <tbody id="whatsappTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. الكشوفات الشهرية -->
+        <section id="monthly-report" class="section">
+            <div class="card-box">
+                <div class="card-header no-print">
+                    <h3><i class="fa-solid fa-file-invoice"></i> كشف تحصيل فاتورة المياه (3 كشوفات لكل شهر)</h3>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                        <select id="reportViewMode" onchange="renderMonthlyReport()" style="padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border); font-weight: 800; background:#f8fafc;">
+                            <option value="CYCLE_1">1. كشف الدورة الأولى (1 - 15) منفصل</option>
+                            <option value="CYCLE_2">2. كشف الدورة الثانية (16 - نهاية الشهر) منفصل</option>
+                            <option value="MONTHLY_COMBINED">3. كشف الشهر الكامل (يجمع الدورتين معاً)</option>
+                        </select>
+                        <button class="btn btn-success" onclick="exportMonthlyExcel()"><i class="fa-solid fa-file-excel"></i> تصدير Excel</button>
+                        <button class="btn btn-primary" onclick="printLandscapeReport()"><i class="fa-solid fa-print"></i> طباعة / PDF (أفقي)</button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <div id="printableMonthlyReport">
+                        <div class="report-header-print">
+                            <div id="repHeaderRight" style="font-weight: 800; font-size: 0.85rem; line-height: 1.5;"></div>
+                            <div style="text-align: center;">
+                                <img id="reportLogo" src="" style="height: 40px; display: none; margin: 0 auto 4px;">
+                                <h3 id="repCenterProjectName" style="font-size: 1.05rem; font-weight: 800; color: #000;">مشروع عبدالحميد البدوي للمياه الصحية</h3>
+                                <div style="border: 1.5px solid #000; padding: 3px 10px; margin-top: 4px; font-weight: 800; background: #e2e8f0; font-size: 0.9rem;">
+                                    كشف تحصيل فاتورة المياه لشهر <span id="repMonthName"></span> <span id="repYearName"></span>م - <span id="repCycleName"></span>
+                                </div>
+                            </div>
+                            <div id="repHeaderLeft" style="text-align: left; font-weight: 800; font-size: 0.85rem; line-height: 1.5;"></div>
+                        </div>
+
+                        <table class="data-table" id="officialReportTable">
+                            <thead>
+                                <tr>
+                                    <th>المسلم</th>
+                                    <th>م</th>
+                                    <th>الاسم</th>
+                                    <th>رقم العداد</th>
+                                    <th>القراءة السابقة</th>
+                                    <th>القراءة الجديدة</th>
+                                    <th>الاستهلاك</th>
+                                    <th>قيمة الوحدة</th>
+                                    <th>القيمة</th>
+                                    <th>متأخرات سابقة</th>
+                                    <th>الإجمالي</th>
+                                    <th>التاريخ</th>
+                                    <th>عنوان السكن</th>
+                                    <th>حالة العداد</th>
+                                </tr>
+                            </thead>
+                            <tbody id="monthlyReportBody"></tbody>
+                            <tfoot id="monthlyReportFoot" style="background: #e2e8f0; font-weight: 800;"></tfoot>
+                        </table>
+
+                        <div style="display: flex; justify-content: space-between; margin-top: 10px; font-weight: 800; font-size: 0.85rem; border-top: 1.5px solid #000; padding-top: 5px; min-width: 750px;">
+                            <span id="repFooterContact">للتواصل والاستفسار: 771436583</span>
+                            <span>تاريخ الطباعة: <span id="printDateSpan"></span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. نظام إصدار وطباعة الفواتير (3 في الصفحة) -->
+        <section id="invoices-print" class="section">
+            <div class="card-box no-print">
+                <div class="card-header">
+                    <h3><i class="fa-solid fa-print"></i> طباعة الفواتير (3 فواتير في كل صفحة A4)</h3>
+                    <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; width: 100%;">
+                        <select id="invoiceBillingMode" onchange="renderInvoicesPreview()" style="padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border); font-weight: 800; background:#e0f2fe; color:#0369a1;">
+                            <option value="SELECTED_CYCLE">بنظام الدورة المختارة حالياً</option>
+                            <option value="CYCLE_1">الدورة الأولى (1 - 15) فقط</option>
+                            <option value="CYCLE_2">الدورة الثانية (16 - نهاية الشهر) فقط</option>
+                            <option value="FULL_MONTH">بنظام الشهر الكامل (دمج الدورتين معاً)</option>
+                        </select>
+                        <select id="invoiceFilterSub" onchange="renderInvoicesPreview()" style="padding: 8px; border-radius: 6px; border: 1px solid var(--border); font-weight: 700; flex: 1; min-width: 200px;">
+                            <option value="ALL">طباعة فواتير جميع المشتركين (دفعة واحدة)</option>
+                        </select>
+                        <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.86rem; font-weight:700; background:#f1f5f9; padding:8px 10px; border-radius:6px; border:1px solid var(--border); cursor:pointer;">
+                            <input type="checkbox" id="singleInvoiceFitMode" onchange="renderInvoicesPreview()">
+                            <span>فاتورة واحدة فقط في الصفحة (مقاس كامل)</span>
+                        </label>
+                        <button class="btn btn-primary" onclick="printPortraitInvoices()"><i class="fa-solid fa-print"></i> طباعة / حفظ PDF</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="invoices-preview-wrapper">
+                <div id="invoicesRenderArea" class="invoices-preview-container"></div>
+            </div>
+        </section>
+
+        <!-- 7. كشف حساب مشترك تفصيلي تراكمي -->
+        <section id="sub-statement" class="section">
+            <div class="card-box">
+                <div class="card-header no-print">
+                    <h3><i class="fa-solid fa-clock-rotate-left"></i> كشف حساب مشترك تراكمي</h3>
+                    <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; width: 100%;">
+                        <select id="statementSubSelect" onchange="renderSubscriberStatement()" style="padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border); font-weight: 700; flex: 1; min-width: 200px;"></select>
+                        <button class="btn btn-success" onclick="exportStatementExcel()"><i class="fa-solid fa-file-excel"></i> Excel</button>
+                        <button class="btn btn-primary" onclick="window.print()"><i class="fa-solid fa-print"></i> طباعة / PDF</button>
+                    </div>
+                </div>
+
+                <div id="statementPrintableArea">
+                    <div class="stats-grid" style="margin-bottom: 15px;">
+                        <div class="stat-card cyan"><div class="stat-info"><h4>إجمالي الوحدات</h4><h2 id="stmtTotalUnits">0</h2></div></div>
+                        <div class="stat-card orange"><div class="stat-info"><h4>إجمالي المستحقات</h4><h2 id="stmtTotalBilled">0</h2></div></div>
+                        <div class="stat-card green"><div class="stat-info"><h4>إجمالي المدفوعات</h4><h2 id="stmtTotalPaid">0</h2></div></div>
+                        <div class="stat-card red"><div class="stat-info"><h4>الرصيد المتبقي</h4><h2 id="stmtFinalBalance">0</h2></div></div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <div class="report-header-print">
+                            <div id="stmtHeaderRight" style="font-weight: 800; font-size: 0.85rem; line-height: 1.5;"></div>
+                            <div style="text-align: center;">
+                                <h3>كشف حساب مشترك تفصيلي</h3>
+                                <p id="stmtSubInfo" style="font-weight: 800; color: var(--primary); margin-top: 4px;"></p>
+                            </div>
+                            <div style="text-align: left; font-weight: 700; font-size: 0.85rem; line-height: 1.5;" id="stmtMeterInfo"></div>
+                        </div>
+
+                        <table class="data-table" id="statementTable">
+                            <thead>
+                                <tr>
+                                    <th>الشهر والسنة</th>
+                                    <th>القراءة السابقة</th>
+                                    <th>القراءة الجديدة</th>
+                                    <th>الوحدات</th>
+                                    <th>سعر الوحدة</th>
+                                    <th>قيمة الاستهلاك</th>
+                                    <th>أخرى</th>
+                                    <th>المتأخرات المرحلة</th>
+                                    <th>الإجمالي</th>
+                                    <th>المبلغ المسلم</th>
+                                    <th>الرصيد المتبقي</th>
+                                    <th>تاريخ التسليم</th>
+                                </tr>
+                            </thead>
+                            <tbody id="statementTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7b. كشف حساب نصف سنوي وختامي للمشروع -->
+        <section id="project-financials" class="section">
+            <div class="card-box">
+                <div class="card-header no-print">
+                    <h3><i class="fa-solid fa-scale-balanced"></i> كشف الحساب النصف سنوي والختامي للمشروع</h3>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                        <select id="projFinMode" onchange="renderProjectFinancials()" style="padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border); font-weight: 800; background:#f8fafc;">
+                            <option value="H1">النصف الأول من السنة (يناير - يونيو | دورات 1 إلى 12)</option>
+                            <option value="H2">النصف الثاني من السنة (يوليو - ديسمبر | دورات 13 إلى 24)</option>
+                            <option value="FINAL_YEAR">كشف الحساب الختامي السنوي (السنة المختارة كاملة | 24 دورة)</option>
+                            <option value="FINAL_ALL">كشف الحساب الختامي التراكمي العام (من بداية المشروع حتى الآن)</option>
+                        </select>
+                        <button class="btn btn-success" onclick="exportProjectFinancialsExcel()"><i class="fa-solid fa-file-excel"></i> تصدير Excel</button>
+                        <button class="btn btn-primary" onclick="printLandscapeReport()"><i class="fa-solid fa-print"></i> طباعة / PDF (أفقي)</button>
+                    </div>
+                </div>
+
+                <div class="stats-grid" style="margin-bottom: 15px;">
+                    <div class="stat-card cyan"><div class="stat-info"><h4>إجمالي الوحدات المباعة</h4><h2 id="pfTotalUnits">0</h2></div></div>
+                    <div class="stat-card orange"><div class="stat-info"><h4>إجمالي المستحقات</h4><h2 id="pfTotalBilled">0</h2></div></div>
+                    <div class="stat-card green"><div class="stat-info"><h4>إجمالي المحصل (المسلم)</h4><h2 id="pfTotalPaid">0</h2></div></div>
+                    <div class="stat-card red"><div class="stat-info"><h4>إجمالي المتأخرات / الذمم</h4><h2 id="pfTotalRemaining">0</h2></div></div>
+                </div>
+
+                <div class="table-responsive">
+                    <div id="printableProjectFinancials">
+                        <div class="report-header-print">
+                            <div id="pfHeaderRight" style="font-weight: 800; font-size: 0.85rem; line-height: 1.5;"></div>
+                            <div style="text-align: center;">
+                                <h3 id="pfProjectTitle" style="font-size: 1.05rem; font-weight: 800; color: #000;">مشروع عبدالحميد البدوي للمياه الصحية</h3>
+                                <div id="pfReportBanner" style="border: 1.5px solid #000; padding: 3px 10px; margin-top: 4px; font-weight: 800; background: #e2e8f0; font-size: 0.9rem;"></div>
+                            </div>
+                            <div id="pfHeaderLeft" style="text-align: left; font-weight: 800; font-size: 0.85rem; line-height: 1.5;"></div>
+                        </div>
+
+                        <table class="data-table" id="projectFinancialsTable">
+                            <thead>
+                                <tr>
+                                    <th>م</th>
+                                    <th>اسم المشترك</th>
+                                    <th>رقم العداد</th>
+                                    <th>الحالة</th>
+                                    <th>إجمالي الوحدات</th>
+                                    <th>قيمة الاستهلاك</th>
+                                    <th>رسوم أخرى</th>
+                                    <th>المتأخرات المرحلة</th>
+                                    <th>إجمالي المستحق</th>
+                                    <th>إجمالي المسلم</th>
+                                    <th>المتبقي / الذمم</th>
+                                </tr>
+                            </thead>
+                            <tbody id="projectFinancialsBody"></tbody>
+                            <tfoot id="projectFinancialsFoot" style="background: #e2e8f0; font-weight: 800;"></tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. الإعدادات والنسخ الاحتياطي -->
+        <section id="settings" class="section">
+            <div class="card-box">
+                <div class="card-header">
+                    <h3><i class="fa-solid fa-gear"></i> إعدادات النظام والنسخ الاحتياطي</h3>
+                    <button class="btn btn-primary" onclick="openProjectHeaderModal()">
+                        <i class="fa-solid fa-pen-to-square"></i> تعديل اسم المشروع والترويسة
+                    </button>
+                </div>
+                <div class="form-grid" style="max-width: 750px;">
+                    <div class="form-group">
+                        <label>سعر الوحدة الافتراضي (ريال):</label>
+                        <input type="number" id="setUnitPrice" value="850">
+                    </div>
+                    <div class="form-group">
+                        <label>اسم المحصل الافتراضي:</label>
+                        <input type="text" id="setCollectorName" placeholder="مثال: عبدالحميد البدوي">
+                    </div>
+                    <div class="form-group full">
+                        <label>نص التنبيه الثابت أسفل الفاتورة:</label>
+                        <textarea id="setInvoiceWarning" rows="3">يجب تسديد فاتورة المياه بمدة لا تتجاوز عن خمسة أيام فقط من تاريخ تسليم الفاتورة وفي حالة تأخير السداد سوف نضطر اسفين لإيقاف الخدمة ولن ترد الخدمة إلا بغرامة مالية.</textarea>
+                    </div>
+                    <div class="form-group full">
+                        <label>شعار المشروع (اختياري):</label>
+                        <input type="file" id="setLogoUpload" accept="image/*" onchange="handleLogoUpload(event)">
+                    </div>
+                    <div class="form-group full">
+                        <button class="btn btn-primary" onclick="saveSettings()"><i class="fa-solid fa-check"></i> حفظ الإعدادات</button>
+                    </div>
+                </div>
+
+                <hr style="margin: 20px 0; border: 0; border-top: 1px solid var(--border);">
+
+                <h4 style="margin-bottom: 12px;"><i class="fa-solid fa-database"></i> النسخ الاحتياطي واستعادة البيانات</h4>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="btn btn-success" onclick="exportBackupJSON()"><i class="fa-solid fa-download"></i> حفظ نسخة احتياطية (JSON)</button>
+                    <label class="btn btn-warning" style="cursor: pointer;">
+                        <i class="fa-solid fa-upload"></i> استعادة بيانات من ملف
+                        <input type="file" accept=".json" style="display: none;" onchange="importBackupJSON(event)">
+                    </label>
+                </div>
+            </div>
+        </section>
+    </main>
+
+
+    <!-- نافذة تعديل اسم المشروع وبيانات الترويسة -->
+    <div id="projectHeaderModal" class="modal">
+        <div class="modal-content" style="max-width: 620px;">
+            <div class="card-header">
+                <h3><i class="fa-solid fa-pen-to-square" style="color:var(--primary)"></i> تغيير اسم المشروع وبيانات الترويسة</h3>
+                <button class="btn btn-outline" onclick="closeProjectHeaderModal()">✖</button>
+            </div>
+            <p style="font-size:0.83rem; color:#64748b; margin-bottom:8px;">
+                تُطبّق هذه البيانات تلقائياً على واجهة النظام، الكشوفات الشهرية، كشف حساب المشترك، الفواتير المطبوعة، وقالب رسائل الواتساب.
+            </p>
+            <div class="form-grid">
+                <div class="form-group full">
+                    <label>اسم المشروع الرئيسي *</label>
+                    <input type="text" id="phProjectName" placeholder="مثال: مشروع عبدالحميد البدوي للمياه الصحية">
+                </div>
+                <div class="form-group">
+                    <label>السطر الأول يمين الترويسة (الدولة / الجهة):</label>
+                    <input type="text" id="phCountryLine" placeholder="الجمهورية اليمنية">
+                </div>
+                <div class="form-group">
+                    <label>اسم المالك / الإدارة:</label>
+                    <input type="text" id="phOwnerLine" placeholder="لصاحبه: عبد الحميد البدوي">
+                </div>
+                <div class="form-group">
+                    <label>رقم هاتف الإدارة (في الترويسة):</label>
+                    <input type="text" id="phHeaderPhone" placeholder="ت: 777226245">
+                </div>
+                <div class="form-group">
+                    <label>رقم التواصل أسفل الكشوفات:</label>
+                    <input type="text" id="phFooterPhone" placeholder="للتواصل والاستفسار: 771436583">
+                </div>
+                <div class="form-group">
+                    <label>المديرية / المنطقة (يسار الترويسة 1):</label>
+                    <input type="text" id="phDistrictLine" placeholder="مديرية بني الحارث">
+                </div>
+                <div class="form-group">
+                    <label>الحي / القرية (يسار الترويسة 2):</label>
+                    <input type="text" id="phNeighborhoodLine" placeholder="الحي: بير الغدير">
+                </div>
+                <div class="form-group full" style="margin-top: 10px; flex-direction: row; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+                    <button class="btn btn-outline" type="button" onclick="resetProjectHeaderDefaults()">استعادة الافتراضي</button>
+                    <div style="display:flex; gap:8px;">
+                        <button class="btn btn-outline" type="button" onclick="closeProjectHeaderModal()">إلغاء</button>
+                        <button class="btn btn-primary" type="button" onclick="saveProjectHeaderSettings()">
+                            <i class="fa-solid fa-check"></i> حفظ وتطبيق التعديلات
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة معاينة رسالة الواتساب -->
+    <div id="waPreviewModal" class="modal">
+        <div class="modal-content">
+            <div class="card-header">
+                <h3><i class="fa-brands fa-whatsapp" style="color:var(--whatsapp-dark)"></i> معاينة وإرسال رسالة الواتساب</h3>
+                <button class="btn btn-outline" onclick="closeWaModal()">✖</button>
+            </div>
+            <div class="form-group">
+                <label>رقم المشترك في الواتساب (تأكد من وجوده):</label>
+                <input type="tel" id="waModalPhone">
+            </div>
+            <div class="wa-preview-box" id="waModalText"></div>
+            <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 15px; flex-wrap: wrap;">
+                <button class="btn btn-outline" onclick="copyModalWaText()"><i class="fa-regular fa-copy"></i> نسخ النص</button>
+                <button class="btn btn-whatsapp" onclick="launchWhatsAppFromModal()"><i class="fa-brands fa-whatsapp"></i> فتح واتساب وإرسال</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة إضافة / تعديل مشترك -->
+    <div id="subModal" class="modal">
+        <div class="modal-content">
+            <div class="card-header">
+                <h3 id="subModalTitle">إضافة مشترك جديد</h3>
+                <button class="btn btn-outline" onclick="closeSubModal()">✖</button>
+            </div>
+            <input type="hidden" id="editSubId">
+            <div class="form-grid">
+                <div class="form-group full">
+                    <label>اسم المشترك الرباعي *</label>
+                    <input type="text" id="subName" required>
+                </div>
+                <div class="form-group">
+                    <label>رقم العداد *</label>
+                    <input type="text" id="subMeter" required>
+                </div>
+                <div class="form-group">
+                    <label>عنوان السكن / الحارة</label>
+                    <input type="text" id="subAddress" value="بير الغدير">
+                </div>
+                <div class="form-group">
+                    <label>رقم التلفون</label>
+                    <input type="tel" id="subPhone">
+                </div>
+                <div class="form-group">
+                    <label>حالة العداد</label>
+                    <select id="subStatus">
+                        <option value="شغال">شغال</option>
+                        <option value="موقف">موقف</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>تاريخ الاشتراك</label>
+                    <input type="date" id="subDate">
+                </div>
+                <div class="form-group">
+                    <label>الرصيد الافتتاحي / المتأخرات (ريال)</label>
+                    <input type="number" id="subOpeningBalance" value="0">
+                </div>
+                <div class="form-group">
+                    <label>قراءة العداد الافتتاحية</label>
+                    <input type="number" id="subInitialReading" value="0">
+                </div>
+                <div class="form-group full" style="margin-top: 10px; flex-direction: row; justify-content: flex-end; gap: 10px;">
+                    <button class="btn btn-outline" onclick="closeSubModal()">إلغاء</button>
+                    <button class="btn btn-primary" onclick="saveSubscriber()">حفظ البيانات</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة استبدال عداد -->
+    <div id="replaceMeterModal" class="modal">
+        <div class="modal-content">
+            <div class="card-header">
+                <h3>استبدال عداد مشترك</h3>
+                <button class="btn btn-outline" onclick="closeReplaceModal()">✖</button>
+            </div>
+            <input type="hidden" id="repSubId">
+            <p id="repSubNameDisplay" style="font-weight: 800; color: var(--primary); margin-bottom: 10px;"></p>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>رقم العداد الجديد *</label>
+                    <input type="text" id="newMeterNumber">
+                </div>
+                <div class="form-group">
+                    <label>القراءة النهائية للعداد القديم</label>
+                    <input type="number" id="oldMeterFinalRead">
+                </div>
+                <div class="form-group">
+                    <label>القراءة الافتتاحية للعداد الجديد</label>
+                    <input type="number" id="newMeterStartRead" value="0">
+                </div>
+                <div class="form-group full" style="flex-direction: row; justify-content: flex-end; gap: 10px;">
+                    <button class="btn btn-outline" onclick="closeReplaceModal()">إلغاء</button>
+                    <button class="btn btn-warning" onclick="confirmReplaceMeter()">تأكيد استبدال العداد</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style id="dynamicPageOrientation"></style>
+
+    <script>
+        const DB_KEY = 'albadawi_water_db_v1';
+
+        const monthNames = [
+            "", "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+            "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"
+        ];
+
+        const defaultWaTemplate = `💧 *مشروع عبدالحميد البدوي للمياه الصحية*
+📍 بني الحارث - بير الغدير | ت: 777226245
+
+الأخ الفاضل: *{الاسم}*
+رقم العداد: ({العداد})
+فاتورة استهلاك شهر *{الشهر} {السنة}م*:
+▪️ القراءة السابقة: {السابقة}
+▪️ القراءة الجديدة: {الجديدة}
+▪️ عدد الوحدات المستهلكة: *{الوحدات}*
+▪️ قيمة الاستهلاك: {القيمة} ريال
+▪️ متأخرات سابقة: {المتأخرات} ريال
+💰 *الإجمالي المستحق: {الإجمالي} ريال*
+✅ المسلم: {المسلم} ريال
+📌 المتبقي: *{المتبقي} ريال*
+
+يرجى السداد خلال 5 أيام من تاريخ الفاتورة لتفادي إيقاف الخدمة.`;
+
+        const defaultProjectHeader = {
+            projectName: "مشروع عبدالحميد البدوي للمياه الصحية",
+            countryLine: "الجمهورية اليمنية",
+            ownerLine: "لصاحبه: عبد الحميد البدوي",
+            headerPhone: "ت: 777226245",
+            footerPhone: "للتواصل والاستفسار: 771436583",
+            districtLine: "مديرية بني الحارث",
+            neighborhoodLine: "الحي: بير الغدير"
+        };
+
+        let db = {
+            settings: {
+                unitPrice: 850,
+                collectorName: "",
+                invoiceWarning: "يجب تسديد فاتورة المياه بمدة لا تتجاوز عن خمسة أيام فقط من تاريخ تسليم الفاتورة وفي حالة تأخير السداد سوف نضطر اسفين لإيقاف الخدمة ولن ترد الخدمة إلا بغرامة مالية.",
+                logo: "",
+                waTemplate: defaultWaTemplate,
+                ...defaultProjectHeader
+            },
+            subscribers: [],
+            readings: {}
+        };
+
+        function toggleMobileSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('sidebarOverlay').classList.toggle('show');
+        }
+
+        function loadDB() {
+            try {
+                const saved = localStorage.getItem(DB_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && Array.isArray(parsed.subscribers) && parsed.readings && typeof parsed.readings === 'object') {
+                        db = parsed;
+                    } else {
+                        throw new Error('بيانات قاعدة البيانات غير مكتملة');
+                    }
+                    db.settings = { ...defaultProjectHeader, ...(db.settings || {}) };
+                    if (!db.settings.waTemplate) db.settings.waTemplate = defaultWaTemplate;
+                } else {
+                    saveDB();
+                }
+            } catch (error) {
+                console.error('تعذر تحميل قاعدة البيانات:', error);
+                alert('تعذر قراءة البيانات المحفوظة. لا تحذف بيانات المتصفح. استعد نسخة احتياطية إن وجدت، ثم أعد فتح البرنامج.');
+            }
+            applySettingsToUI();
+        }
+
+        function saveDB() {
+            localStorage.setItem(DB_KEY, JSON.stringify(db));
+        }
+
+        const cycleNames = ["", "الدورة الأولى (1-15)", "الدورة الثانية (16-نهاية الشهر)"];
+
+        function getSelectedPeriod() {
+            const yearEl = document.getElementById('globalYear');
+            const monthEl = document.getElementById('globalMonth');
+            const cycleEl = document.getElementById('globalCycle');
+            return {
+                year: parseInt(yearEl ? yearEl.value : 2026),
+                month: parseInt(monthEl ? monthEl.value : 12),
+                cycle: parseInt(cycleEl ? cycleEl.value : 1)
+            };
+        }
+
+        function getAnnualCycleNumber(month, cycle) {
+            return ((parseInt(month) - 1) * 2) + parseInt(cycle);
+        }
+
+        function getPeriodLabel(year, month, cycle) {
+            const cNum = getAnnualCycleNumber(month, cycle);
+            return `${monthNames[parseInt(month)]} ${year}م - ${cycleNames[parseInt(cycle)]} (دورة ${cNum} من 24)`;
+        }
+
+        function getPeriodKey(year, month, cycle = 1) {
+            return `${year}-${String(month).padStart(2, '0')}-C${parseInt(cycle)}`;
+        }
+
+        function getPrevPeriod(year, month, cycle = 1) {
+            year = parseInt(year);
+            month = parseInt(month);
+            cycle = parseInt(cycle);
+            if (cycle === 2) {
+                return { year, month, cycle: 1 };
+            }
+            if (month === 1) return { year: year - 1, month: 12, cycle: 2 };
+            return { year, month: month - 1, cycle: 2 };
+        }
+
+        function switchTab(tabId, btn) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            if (btn) btn.classList.add('active');
+            
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('sidebarOverlay').classList.remove('show');
+            
+            refreshAllViews();
+        }
+
+        function refreshAllViews() {
+            const { year, month, cycle } = getSelectedPeriod();
+            const cNum = getAnnualCycleNumber(month, cycle);
+            const fullLabel = getPeriodLabel(year, month, cycle);
+            const cycleBadge = document.getElementById('cycleAnnualBadge');
+            if (cycleBadge) cycleBadge.innerText = `دورة ${cNum} / 24`;
+            document.getElementById('entryPeriodTitle').innerText = fullLabel;
+            document.getElementById('waPeriodLabel').innerText = fullLabel;
+            document.getElementById('mobilePeriodBadge').innerText = `${monthNames[month]} د${cycle} (${cNum}/24)`;
+            document.getElementById('currentUnitPriceDisplay').innerText = db.settings.unitPrice;
+
+            syncReportModeWithSelectedCycle();
+            renderSubscribersTable();
+            renderMonthlyEntryTable();
+            renderWhatsAppList();
+            renderMonthlyReport();
+            populateSubscriberDropdowns();
+            renderInvoicesPreview();
+            renderSubscriberStatement();
+            renderProjectFinancials();
+            updateDashboardStats();
+        }
+
+        function handleGlobalSearch() {
+            refreshAllViews();
+        }
+
+        function matchesSearch(sub) {
+            const q = document.getElementById('globalSearch').value.trim().toLowerCase();
+            if (!q) return true;
+            return (
+                sub.name.toLowerCase().includes(q) ||
+                String(sub.meter).toLowerCase().includes(q) ||
+                String(sub.id) === q
+            );
+        }
+
+        // ==========================================
+        // دوال إشعارات الواتساب للمشتركين
+        // ==========================================
+        function saveWaTemplate() {
+            db.settings.waTemplate = document.getElementById('waTemplateInput').value;
+            saveDB();
+        }
+
+        function buildSubscriberWaMessage(sub, year, month) {
+            const rec = getOrInitRecord(year, month, cycle, sub.id);
+            const calc = calcRecordTotals(rec);
+            let tpl = db.settings.waTemplate || defaultWaTemplate;
+
+            const { cycle } = getSelectedPeriod();
+            const replacements = {
+                "{الاسم}": sub.name,
+                "{العداد}": sub.meter,
+                "{الشهر}": monthNames[month],
+                "{السنة}": year,
+                "{الدورة}": cycleNames[cycle],
+                "{رقم_الدورة}": `${getAnnualCycleNumber(month, cycle)}/24`,
+                "{السابقة}": rec.prevRead,
+                "{الجديدة}": rec.currRead,
+                "{الوحدات}": calc.units,
+                "{القيمة}": calc.consumptionVal.toLocaleString(),
+                "{المتأخرات}": calc.arrears.toLocaleString(),
+                "{الإجمالي}": calc.totalDue.toLocaleString(),
+                "{المسلم}": calc.paid.toLocaleString(),
+                "{المتبقي}": calc.remaining.toLocaleString()
+            };
+
+            Object.keys(replacements).forEach(key => {
+                tpl = tpl.split(key).join(replacements[key]);
+            });
+
+            return tpl;
+        }
+
+        function formatPhoneForWhatsApp(rawPhone) {
+            let digits = String(rawPhone || "").replace(/[^0-9]/g, "");
+            if (!digits) return "";
+            // أرقام اليمن غالباً 9 أرقام تبدأ بـ 7
+            if (digits.length === 9 && digits.startsWith("7")) {
+                digits = "967" + digits;
+            } else if (digits.startsWith("00")) {
+                digits = digits.slice(2);
+            }
+            return digits;
+        }
+
+        function renderWhatsAppList() {
+            const { year, month, cycle } = getSelectedPeriod();
+            const filterType = document.getElementById('waFilterType').value;
+            const tbody = document.getElementById('whatsappTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            db.subscribers.filter(matchesSearch).forEach((sub, idx) => {
+                const rec = getOrInitRecord(year, month, cycle, sub.id);
+                const calc = calcRecordTotals(rec);
+
+                if (filterType === "UNPAID" && calc.remaining <= 0) {
+                    return;
+                }
+                if (filterType === "UNSENT" && rec.waSentAt) {
+                    return;
+                }
+                if (filterType === "SENT" && !rec.waSentAt) {
+                    return;
+                }
+
+                const sentBadge = rec.waSentAt
+                    ? `<span class="badge badge-active" title="تم الإرسال"><i class="fa-solid fa-check-double"></i> أُرسلت: ${rec.waSentAt}</span>`
+                    : `<span class="badge badge-stopped">لم تُرسل</span>`;
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${idx + 1}</td>
+                    <td style="text-align:right; font-weight:700;">${sub.name}</td>
+                    <td dir="ltr">${sub.phone || '-'}</td>
+                    <td><strong>${calc.units}</strong></td>
+                    <td>${calc.totalDue.toLocaleString()}</td>
+                    <td style="color:var(--success); font-weight:700;">${calc.paid.toLocaleString()}</td>
+                    <td style="color:var(--danger); font-weight:800;">${calc.remaining.toLocaleString()}</td>
+                    <td>${sentBadge}</td>
+                    <td style="display:flex; gap:5px; justify-content:center;">
+                        <button class="btn btn-outline" style="padding:5px 9px;" onclick="openWaModal(${sub.id})">
+                            <i class="fa-regular fa-eye"></i> معاينة
+                        </button>
+                        <button class="btn btn-whatsapp" style="padding:5px 10px;" onclick="sendDirectWhatsApp(${sub.id})">
+                            <i class="fa-brands fa-whatsapp"></i> إرسال
+                        </button>
+                        ${rec.waSentAt ? `<button class="btn btn-outline" style="padding:5px 7px;" title="تصفير حالة الإرسال" onclick="clearWaSentStatus(${sub.id})"><i class="fa-solid fa-rotate-left"></i></button>` : ''}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function openWaModal(subId) {
+            activeModalSubId = subId;
+            const { year, month, cycle } = getSelectedPeriod();
+            const sub = db.subscribers.find(s => s.id === subId);
+            if (!sub) return;
+
+            document.getElementById('waModalPhone').value = sub.phone || "";
+            document.getElementById('waModalText').innerText = buildSubscriberWaMessage(sub, year, month);
+            document.getElementById('waPreviewModal').classList.add('show');
+        }
+
+        function closeWaModal() {
+            document.getElementById('waPreviewModal').classList.remove('show');
+        }
+
+        function copyModalWaText() {
+            const text = document.getElementById('waModalText').innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('تم نسخ نص الرسالة بنجاح!');
+            }).catch(() => {
+                alert('تعذر النسخ التلقائي، يمكنك تحديد النص ونسخه يدوياً.');
+            });
+        }
+
+        let activeModalSubId = null;
+
+        function markWaSent(subId, year, month) {
+            const rec = getOrInitRecord(year, month, cycle, subId);
+            const now = new Date();
+            const dateStr = now.toISOString().split('T')[0];
+            const timeStr = now.toLocaleTimeString('ar-YE', { hour: '2-digit', minute: '2-digit' });
+            rec.waSentAt = `${dateStr} (${timeStr})`;
+            rec.waSentCount = (Number(rec.waSentCount) || 0) + 1;
+            saveDB();
+            renderWhatsAppList();
+        }
+
+        function clearWaSentStatus(subId) {
+            const { year, month, cycle } = getSelectedPeriod();
+            const rec = getOrInitRecord(year, month, cycle, subId);
+            rec.waSentAt = "";
+            rec.waSentCount = 0;
+            saveDB();
+            renderWhatsAppList();
+        }
+
+        function launchWhatsAppFromModal() {
+            const rawPhone = document.getElementById('waModalPhone').value;
+            const text = document.getElementById('waModalText').innerText;
+            const waPhone = formatPhoneForWhatsApp(rawPhone);
+            if (!waPhone) {
+                return alert('يرجى إدخال رقم هاتف صحيح للمشترك!');
+            }
+            if (activeModalSubId) {
+                const year = document.getElementById('globalYear').value;
+                const month = document.getElementById('globalMonth').value;
+                markWaSent(activeModalSubId, year, month);
+            }
+            const url = `https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`;
+            window.open(url, '_blank');
+        }
+
+        function sendDirectWhatsApp(subId) {
+            const { year, month, cycle } = getSelectedPeriod();
+            const sub = db.subscribers.find(s => s.id === subId);
+            if (!sub) return;
+
+            const waPhone = formatPhoneForWhatsApp(sub.phone);
+            if (!waPhone) {
+                return alert(`المشترك (${sub.name}) لا يملك رقم هاتف مسجل. افتح المعاينة لإدخال الرقم.`);
+            }
+            markWaSent(subId, year, month);
+            const text = buildSubscriberWaMessage(sub, year, month);
+            const url = `https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`;
+            window.open(url, '_blank');
+        }
+
+        function copyAllWhatsAppMessages() {
+            const { year, month, cycle } = getSelectedPeriod();
+            const filterType = document.getElementById('waFilterType').value;
+
+            const list = db.subscribers.filter(sub => {
+                const rec = getOrInitRecord(year, month, cycle, sub.id);
+                const calc = calcRecordTotals(rec);
+                if (filterType === "UNPAID" && calc.remaining <= 0) return false;
+                if (filterType === "UNSENT" && rec.waSentAt) return false;
+                if (filterType === "SENT" && !rec.waSentAt) return false;
+                return true;
+            });
+
+            if (!list.length) return alert('لا توجد رسائل مطابقة للفلتر الحالي.');
+
+            const allText = list.map(sub => {
+                return `📱 رقم المشترك: ${sub.phone || 'غير مسجل'}\n` + buildSubscriberWaMessage(sub, year, month);
+            }).join("\n\n==============================\n\n");
+
+            navigator.clipboard.writeText(allText).then(() => {
+                alert(`تم نسخ ${list.length} رسالة بنجاح!`);
+            }).catch(() => {
+                alert('تعذر النسخ التلقائي.');
+            });
+        }
+
+        // ==========================================
+        // باقي وظائف النظام
+        // ==========================================
+        function renderSubscribersTable() {
+            const tbody = document.getElementById('subscribersTableBody');
+            tbody.innerHTML = '';
+
+            db.subscribers.filter(matchesSearch).forEach((sub, idx) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${idx + 1}</strong></td>
+                    <td style="text-align:right; font-weight:700;">${sub.name}</td>
+                    <td><strong>${sub.meter}</strong></td>
+                    <td>${sub.address || 'بير الغدير'}</td>
+                    <td>${sub.phone || '-'}</td>
+                    <td><span class="badge ${sub.status === 'شغال' ? 'badge-active' : 'badge-stopped'}">${sub.status}</span></td>
+                    <td>${sub.joinDate || '-'}</td>
+                    <td>${Number(sub.openingBalance || 0).toLocaleString()}</td>
+                    <td>
+                        <button class="btn btn-outline" style="padding:5px 8px;" onclick="editSubscriber(${sub.id})"><i class="fa-solid fa-pen"></i></button>
+                        <button class="btn btn-warning" style="padding:5px 8px;" onclick="openReplaceModal(${sub.id})"><i class="fa-solid fa-rotate"></i></button>
+                        <button class="btn btn-danger" style="padding:5px 8px;" onclick="deleteSubscriber(${sub.id})"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function openSubModal() {
+            document.getElementById('subModalTitle').innerText = 'إضافة مشترك جديد';
+            document.getElementById('editSubId').value = '';
+            document.getElementById('subName').value = '';
+            document.getElementById('subMeter').value = '';
+            document.getElementById('subAddress').value = 'بير الغدير';
+            document.getElementById('subPhone').value = '';
+            document.getElementById('subStatus').value = 'شغال';
+            document.getElementById('subDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('subOpeningBalance').value = 0;
+            document.getElementById('subInitialReading').value = 0;
+            document.getElementById('subModal').classList.add('show');
+        }
+
+        function closeSubModal() {
+            document.getElementById('subModal').classList.remove('show');
+        }
+
+        function editSubscriber(id) {
+            const sub = db.subscribers.find(s => s.id === id);
+            if (!sub) return;
+            document.getElementById('subModalTitle').innerText = 'تعديل بيانات مشترك';
+            document.getElementById('editSubId').value = sub.id;
+            document.getElementById('subName').value = sub.name;
+            document.getElementById('subMeter').value = sub.meter;
+            document.getElementById('subAddress').value = sub.address;
+            document.getElementById('subPhone').value = sub.phone;
+            document.getElementById('subStatus').value = sub.status;
+            document.getElementById('subDate').value = sub.joinDate;
+            document.getElementById('subOpeningBalance').value = sub.openingBalance || 0;
+            document.getElementById('subInitialReading').value = sub.initialReading || 0;
+            document.getElementById('subModal').classList.add('show');
+        }
+
+        function saveSubscriber() {
+            const id = document.getElementById('editSubId').value;
+            const name = document.getElementById('subName').value.trim();
+            const meter = document.getElementById('subMeter').value.trim();
+            if (!name || !meter) return alert('يرجى إدخال اسم المشترك ورقم العداد!');
+
+            const subData = {
+                name,
+                meter,
+                address: document.getElementById('subAddress').value.trim() || 'بير الغدير',
+                phone: document.getElementById('subPhone').value.trim(),
+                status: document.getElementById('subStatus').value,
+                joinDate: document.getElementById('subDate').value,
+                openingBalance: parseFloat(document.getElementById('subOpeningBalance').value) || 0,
+                initialReading: parseFloat(document.getElementById('subInitialReading').value) || 0
+            };
+
+            if (id) {
+                const idx = db.subscribers.findIndex(s => s.id == id);
+                db.subscribers[idx] = { ...db.subscribers[idx], ...subData };
+            } else {
+                const newId = db.subscribers.length ? Math.max(...db.subscribers.map(s => s.id)) + 1 : 1;
+                db.subscribers.push({ id: newId, ...subData });
+            }
+
+            saveDB();
+            closeSubModal();
+            refreshAllViews();
+        }
+
+        function deleteSubscriber(id) {
+            if (!confirm('هل أنت متأكد من حذف هذا المشترك؟')) return;
+            db.subscribers = db.subscribers.filter(s => s.id !== id);
+            saveDB();
+            refreshAllViews();
+        }
+
+        function openReplaceModal(id) {
+            const sub = db.subscribers.find(s => s.id === id);
+            if (!sub) return;
+            document.getElementById('repSubId').value = id;
+            document.getElementById('repSubNameDisplay').innerText = `المشترك: ${sub.name} (العداد الحالي: ${sub.meter})`;
+            document.getElementById('newMeterNumber').value = '';
+            document.getElementById('oldMeterFinalRead').value = '';
+            document.getElementById('newMeterStartRead').value = 0;
+            document.getElementById('replaceMeterModal').classList.add('show');
+        }
+
+        function closeReplaceModal() {
+            document.getElementById('replaceMeterModal').classList.remove('show');
+        }
+
+        function confirmReplaceMeter() {
+            const id = parseInt(document.getElementById('repSubId').value);
+            const newMeter = document.getElementById('newMeterNumber').value.trim();
+            const oldFinal = parseFloat(document.getElementById('oldMeterFinalRead').value) || 0;
+            const newStart = parseFloat(document.getElementById('newMeterStartRead').value) || 0;
+
+            if (!newMeter) return alert('أدخل رقم العداد الجديد');
+            const sub = db.subscribers.find(s => s.id === id);
+            const oldMeter = sub.meter;
+            sub.meter = newMeter;
+            sub.initialReading = newStart;
+
+            const { year, month, cycle } = getSelectedPeriod();
+            const rec = getOrInitRecord(year, month, cycle, id);
+            rec.note = `استبدال عداد (${oldMeter} -> ${newMeter}) قراءة قديمة: ${oldFinal}`;
+            rec.prevRead = newStart;
+            rec.currRead = newStart;
+
+            saveDB();
+            closeReplaceModal();
+            refreshAllViews();
+            alert('تم استبدال العداد وتحديث القراءة بنجاح.');
+        }
+
+        function getPrevMonthInfo(year, month, cycle, subId) {
+            const prev = getPrevPeriod(year, month, cycle);
+            const prevKey = getPeriodKey(prev.year, prev.month, prev.cycle);
+            const sub = db.subscribers.find(s => s.id === subId);
+            const prevRec = (db.readings[prevKey] && db.readings[prevKey][subId]) ? db.readings[prevKey][subId] : null;
+
+            if (prevRec) {
+                const prevCalc = calcRecordTotals(prevRec);
+                const prevPaid = Number(prevRec.paid) || 0;
+                const unpaidFromPrev = prevCalc.totalDue - prevPaid;
+                return {
+                    hasPrevRec: true,
+                    prevKey,
+                    prevRec,
+                    prevRead: prevRec.currRead !== "" ? Number(prevRec.currRead) : Number(prevRec.prevRead),
+                    prevTotalDue: prevCalc.totalDue,
+                    prevPaid: prevPaid,
+                    unpaidFromPrev: unpaidFromPrev
+                };
+            }
+
+            const initRead = sub ? (Number(sub.initialReading) || 0) : 0;
+            const openBal = sub ? (Number(sub.openingBalance) || 0) : 0;
+            return {
+                hasPrevRec: false,
+                prevKey,
+                prevRec: null,
+                prevRead: initRead,
+                prevTotalDue: openBal,
+                prevPaid: 0,
+                unpaidFromPrev: openBal
+            };
+        }
+
+        function getOrInitRecord(year, month, cycle, subId) {
+            const key = getPeriodKey(year, month, cycle);
+            if (!db.readings[key]) db.readings[key] = {};
+
+            const prevInfo = getPrevMonthInfo(year, month, cycle, subId);
+            if (!db.readings[key][subId]) {
+                db.readings[key][subId] = {
+                    prevRead: prevInfo.prevRead,
+                    currRead: prevInfo.prevRead,
+                    unitPrice: Number(db.settings.unitPrice) || 850,
+                    otherFees: 0,
+                    arrears: prevInfo.unpaidFromPrev,
+                    paid: 0,
+                    payDate: "",
+                    note: ""
+                };
+            } else {
+                db.readings[key][subId].arrears = prevInfo.unpaidFromPrev;
+            }
+            return db.readings[key][subId];
+        }
+
+        function updatePrevMonthPaid(subId, value) {
+            const { year, month, cycle } = getSelectedPeriod();
+            const prev = getPrevPeriod(year, month, cycle);
+            const prevKey = getPeriodKey(prev.year, prev.month, prev.cycle);
+            const sub = db.subscribers.find(s => s.id === subId);
+
+            if (!db.readings[prevKey]) db.readings[prevKey] = {};
+            if (!db.readings[prevKey][subId]) {
+                const initRead = sub ? (Number(sub.initialReading) || 0) : 0;
+                const openBal = sub ? (Number(sub.openingBalance) || 0) : 0;
+                db.readings[prevKey][subId] = {
+                    prevRead: initRead,
+                    currRead: initRead,
+                    unitPrice: Number(db.settings.unitPrice) || 850,
+                    otherFees: 0,
+                    arrears: openBal,
+                    paid: 0,
+                    payDate: "",
+                    note: ""
+                };
+            }
+
+            const paidVal = parseFloat(value) || 0;
+            db.readings[prevKey][subId].paid = paidVal;
+            if (paidVal > 0 && !db.readings[prevKey][subId].payDate) {
+                db.readings[prevKey][subId].payDate = new Date().toISOString().split('T')[0];
+            }
+
+            const prevCalc = calcRecordTotals(db.readings[prevKey][subId]);
+            const currRec = getOrInitRecord(year, month, cycle, subId);
+            currRec.arrears = prevCalc.totalDue - paidVal;
+
+            saveDB();
+            renderMonthlyEntryTable();
+            updateDashboardStats();
+        }
+
+        function calcRecordTotals(rec) {
+            const prev = Number(rec.prevRead) || 0;
+            const curr = Number(rec.currRead) || 0;
+            const units = Math.max(0, curr - prev);
+            const price = Number(rec.unitPrice) || Number(db.settings.unitPrice) || 850;
+            const consumptionVal = units * price;
+            const other = Number(rec.otherFees) || 0;
+            const arrears = Number(rec.arrears) || 0;
+            const totalDue = consumptionVal + other + arrears;
+            const paid = Number(rec.paid) || 0;
+            const remaining = totalDue - paid;
+            return { units, price, consumptionVal, other, arrears, totalDue, paid, remaining };
+        }
+
+        function carryOverAllPrevious() {
+            const { year, month, cycle } = getSelectedPeriod();
+
+            db.subscribers.forEach(sub => {
+                const rec = getOrInitRecord(year, month, cycle, sub.id);
+                const prevInfo = getPrevMonthInfo(year, month, cycle, sub.id);
+                rec.prevRead = prevInfo.prevRead;
+                rec.arrears = prevInfo.unpaidFromPrev;
+            });
+            saveDB();
+            refreshAllViews();
+            alert('تم تحديث القراءات السابقة والمتأخرات المرحلة من الشهر الماضي بنجاح!');
+        }
+
+        function renderMonthlyEntryTable() {
+            const { year, month, cycle } = getSelectedPeriod();
+            const tbody = document.getElementById('monthlyEntryTableBody');
+            tbody.innerHTML = '';
+
+            db.subscribers.filter(matchesSearch).forEach((sub, idx) => {
+                const rec = getOrInitRecord(year, month, cycle, sub.id);
+                const calc = calcRecordTotals(rec);
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${idx + 1}</td>
+                    <td style="text-align:right; font-weight:700;">${sub.name}</td>
+                    <td>${sub.meter}</td>
+                    <td><span class="badge ${sub.status === 'شغال' ? 'badge-active' : 'badge-stopped'}">${sub.status}</span></td>
+                    <td><input type="number" class="table-input" value="${rec.prevRead}" onchange="updateField(${sub.id}, 'prevRead', this.value)"></td>
+                    <td><input type="number" class="table-input" style="border-color:var(--primary); background:#eff6ff;" value="${rec.currRead}" onchange="updateField(${sub.id}, 'currRead', this.value)"></td>
+                    <td><strong>${calc.units}</strong></td>
+                    <td>${calc.consumptionVal.toLocaleString()}</td>
+                    <td style="font-weight:700; color:#334155;">${getPrevMonthInfo(year, month, cycle, sub.id).prevTotalDue.toLocaleString()}</td>
+                    <td><input type="number" class="table-input" style="border-color:#0284c7; background:#f0f9ff;" value="${getPrevMonthInfo(year, month, cycle, sub.id).prevPaid}" onchange="updatePrevMonthPaid(${sub.id}, this.value)" title="المبلغ المستلم/المتحصل للدورة السابقة"></td>
+                    <td style="font-weight:800; color:var(--danger); background:#fff1f2;">${calc.arrears.toLocaleString()}</td>
+                    <td><input type="number" class="table-input" style="width:65px;" value="${rec.otherFees}" onchange="updateField(${sub.id}, 'otherFees', this.value)"></td>
+                    <td style="font-weight:800; color:var(--primary);">${calc.totalDue.toLocaleString()}</td>
+                    <td><input type="number" class="table-input" style="border-color:var(--success); background:#f0fdf4;" value="${rec.paid}" onchange="updateField(${sub.id}, 'paid', this.value)"></td>
+                    <td><input type="date" class="table-input" style="width:120px; font-size:0.8rem;" value="${rec.payDate || ''}" onchange="updateField(${sub.id}, 'payDate', this.value)"></td>
+                    <td><input type="text" class="table-input" style="width:110px; font-weight:400;" value="${rec.note || ''}" onchange="updateField(${sub.id}, 'note', this.value)"></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateField(subId, field, value) {
+            const { year, month, cycle } = getSelectedPeriod();
+            const rec = getOrInitRecord(year, month, cycle, subId);
+
+            if (field === 'payDate' || field === 'note') {
+                rec[field] = value;
+            } else {
+                rec[field] = parseFloat(value) || 0;
+            }
+
+            if (field === 'paid' && rec.paid > 0 && !rec.payDate) {
+                rec.payDate = new Date().toISOString().split('T')[0];
+            }
+
+            saveDB();
+            renderMonthlyEntryTable();
+            updateDashboardStats();
+        }
+
+        function saveMonthlyReadings() {
+            saveDB();
+            refreshAllViews();
+            alert('تم حفظ قراءات وتحصيلات الشهر بنجاح!');
+        }
+
+        function syncReportModeWithSelectedCycle() {
+            const modeSel = document.getElementById('reportViewMode');
+            if (!modeSel) return;
+            const { cycle } = getSelectedPeriod();
+            if (modeSel.value !== 'MONTHLY_COMBINED') {
+                modeSel.value = cycle === 2 ? 'CYCLE_2' : 'CYCLE_1';
+            }
+        }
+
+        function renderMonthlyReport() {
+            const { year, month, cycle } = getSelectedPeriod();
+            const modeSel = document.getElementById('reportViewMode');
+            const mode = modeSel ? modeSel.value : (cycle === 2 ? 'CYCLE_2' : 'CYCLE_1');
+
+            document.getElementById('repMonthName').innerText = monthNames[month];
+            document.getElementById('repYearName').innerText = year;
+            document.getElementById('printDateSpan').innerText = new Date().toLocaleDateString('ar-YE');
+
+            const tbody = document.getElementById('monthlyReportBody');
+            const tfoot = document.getElementById('monthlyReportFoot');
+            tbody.innerHTML = '';
+
+            let sumPaid = 0, sumUnits = 0, sumConsVal = 0, sumArrears = 0, sumTotal = 0;
+
+            if (mode === 'MONTHLY_COMBINED') {
+                document.getElementById('repCycleName').innerText = `كشف شهري شامل (يجمع الدورة 1 + الدورة 2)`;
+
+                db.subscribers.forEach((sub, idx) => {
+                    const rec1 = getOrInitRecord(year, month, 1, sub.id);
+                    const rec2 = getOrInitRecord(year, month, 2, sub.id);
+                    const calc1 = calcRecordTotals(rec1);
+                    const calc2 = calcRecordTotals(rec2);
+
+                    const prevRead = rec1.prevRead;
+                    const currRead = rec2.currRead;
+                    const units = calc1.units + calc2.units;
+                    const price = calc2.price || calc1.price;
+                    const consVal = calc1.consumptionVal + calc2.consumptionVal;
+                    const arrears = calc1.arrears;
+                    const totalDue = consVal + arrears + (Number(rec1.otherFees) || 0) + (Number(rec2.otherFees) || 0);
+                    const paid = calc1.paid + calc2.paid;
+                    const payDate = rec2.payDate || rec1.payDate || '-';
+
+                    sumPaid += paid;
+                    sumUnits += units;
+                    sumConsVal += consVal;
+                    sumArrears += arrears;
+                    sumTotal += totalDue;
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><strong>${paid ? paid.toLocaleString() : '0'}</strong></td>
+                        <td>${idx + 1}</td>
+                        <td style="text-align:right; font-weight:700;">${sub.name}</td>
+                        <td>${sub.meter}</td>
+                        <td>${prevRead}</td>
+                        <td>${currRead}</td>
+                        <td>${units}</td>
+                        <td>${price}</td>
+                        <td>${consVal.toLocaleString()}</td>
+                        <td>${arrears.toLocaleString()}</td>
+                        <td><strong>${totalDue.toLocaleString()}</strong></td>
+                        <td>${payDate}</td>
+                        <td>${sub.address || 'بير الغدير'}</td>
+                        <td>${sub.status}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                tfoot.innerHTML = `
+                    <tr>
+                        <td>${sumPaid.toLocaleString()}</td>
+                        <td colspan="5">الإجماليات الكلية للشهر (الدورتان معاً)</td>
+                        <td>${sumUnits.toLocaleString()}</td>
+                        <td>-</td>
+                        <td>${sumConsVal.toLocaleString()}</td>
+                        <td>${sumArrears.toLocaleString()}</td>
+                        <td>${sumTotal.toLocaleString()}</td>
+                        <td colspan="3">المتبقي: ${(sumTotal - sumPaid).toLocaleString()} ريال</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            const targetCycle = mode === 'CYCLE_2' ? 2 : 1;
+            document.getElementById('repCycleName').innerText = `${cycleNames[targetCycle]} (${getAnnualCycleNumber(month, targetCycle)}/24)`;
+
+            db.subscribers.forEach((sub, idx) => {
+                const rec = getOrInitRecord(year, month, targetCycle, sub.id);
+                const calc = calcRecordTotals(rec);
+
+                sumPaid += calc.paid;
+                sumUnits += calc.units;
+                sumConsVal += calc.consumptionVal;
+                sumArrears += calc.arrears;
+                sumTotal += calc.totalDue;
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${calc.paid ? calc.paid.toLocaleString() : '0'}</strong></td>
+                    <td>${idx + 1}</td>
+                    <td style="text-align:right; font-weight:700;">${sub.name}</td>
+                    <td>${sub.meter}</td>
+                    <td>${rec.prevRead}</td>
+                    <td>${rec.currRead}</td>
+                    <td>${calc.units}</td>
+                    <td>${calc.price}</td>
+                    <td>${calc.consumptionVal.toLocaleString()}</td>
+                    <td>${calc.arrears.toLocaleString()}</td>
+                    <td><strong>${calc.totalDue.toLocaleString()}</strong></td>
+                    <td>${rec.payDate || '-'}</td>
+                    <td>${sub.address || 'بير الغدير'}</td>
+                    <td>${sub.status}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            tfoot.innerHTML = `
+                <tr>
+                    <td>${sumPaid.toLocaleString()}</td>
+                    <td colspan="5">الإجماليات الكلية للدورة</td>
+                    <td>${sumUnits.toLocaleString()}</td>
+                    <td>-</td>
+                    <td>${sumConsVal.toLocaleString()}</td>
+                    <td>${sumArrears.toLocaleString()}</td>
+                    <td>${sumTotal.toLocaleString()}</td>
+                    <td colspan="3">المتبقي: ${(sumTotal - sumPaid).toLocaleString()} ريال</td>
+                </tr>
+            `;
+        }
+
+        function printLandscapeReport() {
+            document.getElementById('dynamicPageOrientation').innerHTML = `@media print { @page { size: A4 landscape; margin: 8mm; } }`;
+            window.print();
+        }
+
+        function exportMonthlyExcel() {
+            const { year, month, cycle } = getSelectedPeriod();
+            const table = document.getElementById('officialReportTable');
+            const wb = XLSX.utils.table_to_book(table, { sheet: `${monthNames[month]}_${year}` });
+            XLSX.writeFile(wb, `كشف_تحصيل_المياه_${monthNames[month]}_${year}.xlsx`);
+        }
+
+        function populateSubscriberDropdowns() {
+            const invSelect = document.getElementById('invoiceFilterSub');
+            const stmtSelect = document.getElementById('statementSubSelect');
+            const currentInvVal = invSelect.value;
+            const currentStmtVal = stmtSelect.value;
+
+            invSelect.innerHTML = '<option value="ALL">طباعة فواتير جميع المشتركين (دفعة واحدة)</option>';
+            stmtSelect.innerHTML = '';
+
+            db.subscribers.forEach((sub, idx) => {
+                invSelect.innerHTML += `<option value="${sub.id}">${idx + 1} - ${sub.name} (عداد: ${sub.meter})</option>`;
+                stmtSelect.innerHTML += `<option value="${sub.id}">${idx + 1} - ${sub.name} (عداد: ${sub.meter})</option>`;
+            });
+
+            if (currentInvVal) invSelect.value = currentInvVal;
+            if (currentStmtVal) stmtSelect.value = currentStmtVal;
+        }
+
+        function buildSingleInvoiceHTML(sub, idx, year, month, cycle = 1, billingMode = 'SELECTED_CYCLE') {
+            let prevRead, currRead, units, price, consumptionVal, other, arrears, totalDue, paid, remaining, payDate, note, badgeTitle;
+
+            if (billingMode === 'FULL_MONTH') {
+                const rec1 = getOrInitRecord(year, month, 1, sub.id);
+                const rec2 = getOrInitRecord(year, month, 2, sub.id);
+                const c1 = calcRecordTotals(rec1);
+                const c2 = calcRecordTotals(rec2);
+
+                prevRead = rec1.prevRead;
+                currRead = rec2.currRead;
+                units = c1.units + c2.units;
+                price = c2.price || c1.price;
+                consumptionVal = c1.consumptionVal + c2.consumptionVal;
+                other = c1.other + c2.other;
+                arrears = c1.arrears;
+                totalDue = consumptionVal + other + arrears;
+                paid = c1.paid + c2.paid;
+                remaining = totalDue - paid;
+                payDate = rec2.payDate || rec1.payDate || new Date().toISOString().split('T')[0];
+                note = [rec1.note, rec2.note].filter(Boolean).join(' | ');
+                badgeTitle = `فاتورة مياه شهرية شاملة - ${monthNames[month]} ${year}م (الدورتان معاً)`;
+            } else {
+                const targetCycle = billingMode === 'CYCLE_1' ? 1 : (billingMode === 'CYCLE_2' ? 2 : cycle);
+                const rec = getOrInitRecord(year, month, targetCycle, sub.id);
+                const calc = calcRecordTotals(rec);
+
+                prevRead = rec.prevRead;
+                currRead = rec.currRead;
+                units = calc.units;
+                price = calc.price;
+                consumptionVal = calc.consumptionVal;
+                other = calc.other;
+                arrears = calc.arrears;
+                totalDue = calc.totalDue;
+                paid = calc.paid;
+                remaining = calc.remaining;
+                payDate = rec.payDate || new Date().toISOString().split('T')[0];
+                note = rec.note || '';
+                badgeTitle = `فاتورة مياه لشهر ${monthNames[month]} ${year}م (${cycleNames[targetCycle]})`;
+            }
+
+            const s = { ...defaultProjectHeader, ...db.settings };
+            const logoHtml = db.settings.logo ? `<img src="${db.settings.logo}" class="inv-logo-img">` : '';
+            const rightHeaderLines = [s.countryLine, s.projectName, s.ownerLine, s.headerPhone].filter(Boolean).join('<br>');
+
+            return `
+                <div class="invoice-box">
+                    <div class="inv-header">
+                        <div class="inv-right-text">
+                            ${rightHeaderLines}
+                        </div>
+                        <div class="inv-center-box">
+                            ${logoHtml}
+                            <div class="inv-title-badge">
+                                ${badgeTitle}
+                            </div>
+                        </div>
+                        <div>
+                            <table class="inv-meta-table">
+                                <tr>
+                                    <th>مسلسل</th>
+                                    <th>رقم العداد</th>
+                                    <th>التاريخ</th>
+                                </tr>
+                                <tr>
+                                    <td><strong>${idx + 1}</strong></td>
+                                    <td><strong>${sub.meter}</strong></td>
+                                    <td>${payDate}</td>
+                                </tr>
+                                <tr>
+                                    <th>الحارة</th>
+                                    <th>رقم التلفون</th>
+                                    <th>حالة العداد</th>
+                                </tr>
+                                <tr>
+                                    <td>${sub.address || 'بير الغدير'}</td>
+                                    <td>${sub.phone || '-'}</td>
+                                    <td>${sub.status}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="inv-sub-row">
+                        <div class="inv-sub-box">
+                            <span>اسم المشترك:</span>
+                            <span style="font-size: 12px;">${sub.name}</span>
+                        </div>
+                        <div class="inv-note-box">
+                            <span>ملاحظة: ${note}</span>
+                        </div>
+                    </div>
+
+                    <table class="inv-calc-table">
+                        <thead>
+                            <tr>
+                                <th colspan="2">قراءة العداد</th>
+                                <th rowspan="2">عدد الوحدات<br>المستهلكة</th>
+                                <th rowspan="2">سعر الوحدة</th>
+                                <th rowspan="2">قيمة الاستهلاك</th>
+                                <th rowspan="2">أخرى</th>
+                                <th rowspan="2">المتأخرات</th>
+                                <th rowspan="2">الإجمالي</th>
+                            </tr>
+                            <tr>
+                                <th>السابقة</th>
+                                <th>الجديدة</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>${prevRead}</td>
+                                <td>${currRead}</td>
+                                <td>${units}</td>
+                                <td>${price}</td>
+                                <td>${consumptionVal.toLocaleString()}</td>
+                                <td>${other.toLocaleString()}</td>
+                                <td>${arrears.toLocaleString()}</td>
+                                <td style="background:#f1f5f9; font-size:11.5px;">${totalDue.toLocaleString()}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="inv-paid-row">
+                        <div class="inv-paid-box">
+                            المبلغ المتحصل: <strong>${paid > 0 ? paid.toLocaleString() + ' ريال' : '....................'}</strong>
+                        </div>
+                        <div class="inv-paid-box" style="background:white;">
+                            المتبقي بعد السداد: <strong>${paid > 0 ? remaining.toLocaleString() + ' ريال' : '....................'}</strong>
+                        </div>
+                    </div>
+
+                    <div class="inv-footer">
+                        <div class="inv-warning">${db.settings.invoiceWarning}</div>
+                        <div class="inv-signatures">
+                            <span>اسم المحصل: ${db.settings.collectorName || '....................'}</span>
+                            <span>التوقيع: ....................</span>
+                            <span>الختم: ....................</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderInvoicesPreview() {
+            const { year, month, cycle } = getSelectedPeriod();
+            const billingModeEl = document.getElementById('invoiceBillingMode');
+            const billingMode = billingModeEl ? billingModeEl.value : 'SELECTED_CYCLE';
+            const filterVal = document.getElementById('invoiceFilterSub').value;
+            const singleFit = document.getElementById('singleInvoiceFitMode') ? document.getElementById('singleInvoiceFitMode').checked : false;
+            const container = document.getElementById('invoicesRenderArea');
+            container.innerHTML = '';
+
+            let targetSubs = db.subscribers.map((sub, idx) => ({ sub, idx }));
+            if (filterVal !== 'ALL') {
+                targetSubs = targetSubs.filter(item => item.sub.id == filterVal);
+            }
+
+            if (singleFit && targetSubs.length === 1) {
+                const pageDiv = document.createElement('div');
+                pageDiv.className = 'a4-portrait-sheet';
+                pageDiv.style.justifyContent = 'flex-start';
+                pageDiv.innerHTML = buildSingleInvoiceHTML(targetSubs[0].sub, targetSubs[0].idx, year, month, cycle, billingMode);
+                container.appendChild(pageDiv);
+                return;
+            }
+
+            for (let i = 0; i < targetSubs.length; i += 3) {
+                const pageDiv = document.createElement('div');
+                pageDiv.className = 'a4-portrait-sheet';
+
+                const chunk = targetSubs.slice(i, i + 3);
+                chunk.forEach((item, cIdx) => {
+                    pageDiv.innerHTML += buildSingleInvoiceHTML(item.sub, item.idx, year, month, cycle, billingMode);
+                    if (cIdx < chunk.length - 1) {
+                        pageDiv.innerHTML += `<div class="cut-line"></div>`;
+                    }
+                });
+
+                for (let empty = chunk.length; empty < 3; empty++) {
+                    pageDiv.innerHTML += `<div style="height: 92mm;"></div>`;
+                }
+
+                container.appendChild(pageDiv);
+            }
+        }
+
+        function printPortraitInvoices() {
+            document.getElementById('dynamicPageOrientation').innerHTML = `@media print { @page { size: A4 portrait; margin: 0; } }`;
+            window.print();
+        }
+
+        function renderSubscriberStatement() {
+            const subId = parseInt(document.getElementById('statementSubSelect').value);
+            if (!subId) return;
+            const sub = db.subscribers.find(s => s.id === subId);
+            if (!sub) return;
+
+            document.getElementById('stmtSubInfo').innerText = `المشترك: ${sub.name} | العنوان: ${sub.address || 'بير الغدير'}`;
+            document.getElementById('stmtMeterInfo').innerHTML = `رقم العداد: ${sub.meter}<br>الحالة: ${sub.status} | ت: ${sub.phone || '-'}`;
+
+            const tbody = document.getElementById('statementTableBody');
+            tbody.innerHTML = '';
+
+            const sortedKeys = Object.keys(db.readings).sort();
+            let totalUnits = 0, totalBilled = 0, totalPaid = 0, finalBalance = sub.openingBalance || 0;
+
+            sortedKeys.forEach(key => {
+                if (db.readings[key][subId]) {
+                    const parts = key.split('-');
+                    const y = parts[0];
+                    const m = parts[1];
+                    const cPart = parts[2] ? ` - ${cycleNames[parseInt(parts[2].replace('C',''))] || parts[2]}` : '';
+                    const rec = db.readings[key][subId];
+                    const calc = calcRecordTotals(rec);
+
+                    totalUnits += calc.units;
+                    totalBilled += calc.consumptionVal + calc.other;
+                    totalPaid += calc.paid;
+                    finalBalance = calc.remaining;
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><strong>${monthNames[parseInt(m)]} ${y}${cPart}</strong></td>
+                        <td>${rec.prevRead}</td>
+                        <td>${rec.currRead}</td>
+                        <td>${calc.units}</td>
+                        <td>${calc.price}</td>
+                        <td>${calc.consumptionVal.toLocaleString()}</td>
+                        <td>${calc.other.toLocaleString()}</td>
+                        <td>${calc.arrears.toLocaleString()}</td>
+                        <td><strong>${calc.totalDue.toLocaleString()}</strong></td>
+                        <td style="color:var(--success); font-weight:700;">${calc.paid.toLocaleString()}</td>
+                        <td style="color:var(--danger); font-weight:800;">${calc.remaining.toLocaleString()}</td>
+                        <td>${rec.payDate || '-'}</td>
+                    `;
+                    tbody.appendChild(tr);
+                }
+            });
+
+            document.getElementById('stmtTotalUnits').innerText = totalUnits.toLocaleString();
+            document.getElementById('stmtTotalBilled').innerText = (totalBilled + (sub.openingBalance || 0)).toLocaleString();
+            document.getElementById('stmtTotalPaid').innerText = totalPaid.toLocaleString();
+            document.getElementById('stmtFinalBalance').innerText = finalBalance.toLocaleString();
+        }
+
+        function exportStatementExcel() {
+            const subId = parseInt(document.getElementById('statementSubSelect').value);
+            const sub = db.subscribers.find(s => s.id === subId);
+            const table = document.getElementById('statementTable');
+            const wb = XLSX.utils.table_to_book(table, { sheet: "كشف_حساب" });
+            XLSX.writeFile(wb, `كشف_حساب_${sub ? sub.name : 'مشترك'}.xlsx`);
+        }
+
+        function getMatchingPeriodKeysForMode(year, mode) {
+            const keys = Object.keys(db.readings || {});
+            const parsed = keys.map(k => {
+                const m = k.match(/^(\d{4})-(\d{2})-C([12])$/);
+                if (!m) return null;
+                return {
+                    key: k,
+                    y: parseInt(m[1]),
+                    mo: parseInt(m[2]),
+                    cy: parseInt(m[3])
+                };
+            }).filter(Boolean);
+
+            if (mode === 'H1') {
+                return parsed.filter(p => p.y === year && p.mo >= 1 && p.mo <= 6).map(p => p.key);
+            }
+            if (mode === 'H2') {
+                return parsed.filter(p => p.y === year && p.mo >= 7 && p.mo <= 12).map(p => p.key);
+            }
+            if (mode === 'FINAL_YEAR') {
+                return parsed.filter(p => p.y === year).map(p => p.key);
+            }
+            return parsed.map(p => p.key);
+        }
+
+        function renderProjectFinancials() {
+            const body = document.getElementById('projectFinancialsBody');
+            if (!body) return;
+            const { year } = getSelectedPeriod();
+            const modeEl = document.getElementById('projFinMode');
+            const mode = modeEl ? modeEl.value : 'H1';
+            const s = { ...defaultProjectHeader, ...db.settings };
+
+            const pfRight = document.getElementById('pfHeaderRight');
+            if (pfRight) pfRight.innerHTML = [s.countryLine, s.projectName, s.ownerLine, s.headerPhone].filter(Boolean).join('<br>');
+            const pfCenter = document.getElementById('pfProjectTitle');
+            if (pfCenter) pfCenter.innerText = s.projectName;
+            const pfLeft = document.getElementById('pfHeaderLeft');
+            if (pfLeft) pfLeft.innerHTML = [s.districtLine, s.neighborhoodLine, `تاريخ الإصدار: ${new Date().toLocaleDateString('ar-YE')}`].filter(Boolean).join('<br>');
+
+            const bannerMap = {
+                'H1': `كشف الحساب النصف سنوي (النصف الأول: يناير - يونيو ${year}م | دورات 1 - 12)`,
+                'H2': `كشف الحساب النصف سنوي (النصف الثاني: يوليو - ديسمبر ${year}م | دورات 13 - 24)`,
+                'FINAL_YEAR': `كشف الحساب الختامي السنوي لعام ${year}م (جميع الدورات 1 - 24)`,
+                'FINAL_ALL': `كشف الحساب الختامي التراكمي العام للمشروع (من بداية السجلات حتى الآن)`
+            };
+            const bannerEl = document.getElementById('pfReportBanner');
+            if (bannerEl) bannerEl.innerText = bannerMap[mode] || bannerMap['H1'];
+
+            const periodKeys = getMatchingPeriodKeysForMode(year, mode);
+            const tfoot = document.getElementById('projectFinancialsFoot');
+            body.innerHTML = '';
+
+            let gUnits = 0, gCons = 0, gOther = 0, gArrears = 0, gTotal = 0, gPaid = 0, gRem = 0;
+
+            db.subscribers.filter(matchesSearch).forEach((sub, idx) => {
+                let sUnits = 0, sCons = 0, sOther = 0, sArrears = 0, sTotal = 0, sPaid = 0, sRem = 0;
+                let firstPeriodArrearsSet = false;
+
+                periodKeys.forEach(k => {
+                    const rec = db.readings[k] && db.readings[k][sub.id];
+                    if (rec) {
+                        const c = calcRecordTotals(rec);
+                        sUnits += c.units;
+                        sCons += c.consumptionVal;
+                        sOther += c.other;
+                        if (!firstPeriodArrearsSet) {
+                            sArrears = c.arrears;
+                            firstPeriodArrearsSet = true;
+                        }
+                        sPaid += c.paid;
+                    }
+                });
+
+                sTotal = sCons + sOther + sArrears;
+                sRem = sTotal - sPaid;
+
+                gUnits += sUnits;
+                gCons += sCons;
+                gOther += sOther;
+                gArrears += sArrears;
+                gTotal += sTotal;
+                gPaid += sPaid;
+                gRem += sRem;
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${idx + 1}</td>
+                    <td style="text-align:right; font-weight:700;">${sub.name}</td>
+                    <td>${sub.meter}</td>
+                    <td><span class="badge ${sub.status === 'شغال' ? 'badge-active' : 'badge-stopped'}">${sub.status}</span></td>
+                    <td><strong>${sUnits.toLocaleString()}</strong></td>
+                    <td>${sCons.toLocaleString()}</td>
+                    <td>${sOther.toLocaleString()}</td>
+                    <td>${sArrears.toLocaleString()}</td>
+                    <td><strong>${sTotal.toLocaleString()}</strong></td>
+                    <td style="color:var(--success); font-weight:700;">${sPaid.toLocaleString()}</td>
+                    <td style="color:var(--danger); font-weight:800;">${sRem.toLocaleString()}</td>
+                `;
+                body.appendChild(tr);
+            });
+
+            if (tfoot) {
+                tfoot.innerHTML = `
+                    <tr>
+                        <td colspan="4">الإجمالي العام للمشروع</td>
+                        <td>${gUnits.toLocaleString()}</td>
+                        <td>${gCons.toLocaleString()}</td>
+                        <td>${gOther.toLocaleString()}</td>
+                        <td>${gArrears.toLocaleString()}</td>
+                        <td>${gTotal.toLocaleString()}</td>
+                        <td style="color:var(--success);">${gPaid.toLocaleString()}</td>
+                        <td style="color:var(--danger);">${gRem.toLocaleString()}</td>
+                    </tr>
+                `;
+            }
+
+            const uEl = document.getElementById('pfTotalUnits');
+            const bEl = document.getElementById('pfTotalBilled');
+            const pEl = document.getElementById('pfTotalPaid');
+            const rEl = document.getElementById('pfTotalRemaining');
+            if (uEl) uEl.innerText = gUnits.toLocaleString();
+            if (bEl) bEl.innerText = gTotal.toLocaleString();
+            if (pEl) pEl.innerText = gPaid.toLocaleString();
+            if (rEl) rEl.innerText = gRem.toLocaleString();
+        }
+
+        function exportProjectFinancialsExcel() {
+            const table = document.getElementById('projectFinancialsTable');
+            const modeEl = document.getElementById('projFinMode');
+            const mode = modeEl ? modeEl.value : 'H1';
+            const wb = XLSX.utils.table_to_book(table, { sheet: "حساب_المشروع" });
+            XLSX.writeFile(wb, `كشف_حساب_المشروع_${mode}.xlsx`);
+        }
+
+        function updateDashboardStats() {
+            const { year, month, cycle } = getSelectedPeriod();
+
+            let totalUnits = 0, totalDue = 0, totalPaid = 0, totalArrears = 0;
+
+            db.subscribers.forEach(sub => {
+                const rec = getOrInitRecord(year, month, cycle, sub.id);
+                const calc = calcRecordTotals(rec);
+                totalUnits += calc.units;
+                totalDue += calc.totalDue;
+                totalPaid += calc.paid;
+                totalArrears += calc.remaining;
+            });
+
+            document.getElementById('statTotalSubs').innerText = db.subscribers.length;
+            document.getElementById('statTotalUnits').innerText = totalUnits.toLocaleString();
+            document.getElementById('statTotalDue').innerText = totalDue.toLocaleString();
+            document.getElementById('statTotalPaid').innerText = totalPaid.toLocaleString();
+            document.getElementById('statTotalArrears').innerText = totalArrears.toLocaleString();
+        }
+
+
+        function openProjectHeaderModal() {
+            const s = { ...defaultProjectHeader, ...db.settings };
+            document.getElementById('phProjectName').value = s.projectName || '';
+            document.getElementById('phCountryLine').value = s.countryLine || '';
+            document.getElementById('phOwnerLine').value = s.ownerLine || '';
+            document.getElementById('phHeaderPhone').value = s.headerPhone || '';
+            document.getElementById('phFooterPhone').value = s.footerPhone || '';
+            document.getElementById('phDistrictLine').value = s.districtLine || '';
+            document.getElementById('phNeighborhoodLine').value = s.neighborhoodLine || '';
+            document.getElementById('projectHeaderModal').classList.add('show');
+        }
+
+        function closeProjectHeaderModal() {
+            document.getElementById('projectHeaderModal').classList.remove('show');
+        }
+
+        function resetProjectHeaderDefaults() {
+            document.getElementById('phProjectName').value = defaultProjectHeader.projectName;
+            document.getElementById('phCountryLine').value = defaultProjectHeader.countryLine;
+            document.getElementById('phOwnerLine').value = defaultProjectHeader.ownerLine;
+            document.getElementById('phHeaderPhone').value = defaultProjectHeader.headerPhone;
+            document.getElementById('phFooterPhone').value = defaultProjectHeader.footerPhone;
+            document.getElementById('phDistrictLine').value = defaultProjectHeader.districtLine;
+            document.getElementById('phNeighborhoodLine').value = defaultProjectHeader.neighborhoodLine;
+        }
+
+        function saveProjectHeaderSettings() {
+            const pName = document.getElementById('phProjectName').value.trim();
+            if (!pName) return alert('يرجى إدخال اسم المشروع!');
+
+            const oldName = db.settings.projectName || defaultProjectHeader.projectName;
+            db.settings.projectName = pName;
+            db.settings.countryLine = document.getElementById('phCountryLine').value.trim();
+            db.settings.ownerLine = document.getElementById('phOwnerLine').value.trim();
+            db.settings.headerPhone = document.getElementById('phHeaderPhone').value.trim();
+            db.settings.footerPhone = document.getElementById('phFooterPhone').value.trim();
+            db.settings.districtLine = document.getElementById('phDistrictLine').value.trim();
+            db.settings.neighborhoodLine = document.getElementById('phNeighborhoodLine').value.trim();
+
+            if (db.settings.waTemplate && oldName && oldName !== pName) {
+                db.settings.waTemplate = db.settings.waTemplate.split(oldName).join(pName);
+                document.getElementById('waTemplateInput').value = db.settings.waTemplate;
+            }
+
+            saveDB();
+            applySettingsToUI();
+            refreshAllViews();
+            closeProjectHeaderModal();
+            alert('تم تحديث اسم المشروع وبيانات الترويسة في جميع الكشوفات والفواتير بنجاح!');
+        }
+
+        function applySettingsToUI() {
+            const s = { ...defaultProjectHeader, ...db.settings };
+            document.title = s.projectName;
+            const mobTitle = document.getElementById('mobileBrandTitle');
+            if (mobTitle) mobTitle.innerText = s.projectName;
+            const sideTitle = document.getElementById('sidebarBrandTitle');
+            if (sideTitle) sideTitle.innerText = s.projectName;
+            const sideSub = document.getElementById('sidebarBrandSub');
+            if (sideSub) {
+                const locPart = [s.districtLine.replace('مديرية ', ''), s.neighborhoodLine.replace('الحي: ', '')].filter(Boolean).join(' - ');
+                sideSub.innerText = [locPart, s.headerPhone].filter(Boolean).join(' | ');
+            }
+
+            const repRight = document.getElementById('repHeaderRight');
+            if (repRight) {
+                repRight.innerHTML = [s.countryLine, s.projectName, s.ownerLine, s.headerPhone].filter(Boolean).join('<br>');
+            }
+            const repCenter = document.getElementById('repCenterProjectName');
+            if (repCenter) repCenter.innerText = s.projectName;
+            const repLeft = document.getElementById('repHeaderLeft');
+            if (repLeft) {
+                repLeft.innerHTML = [s.districtLine, s.neighborhoodLine].filter(Boolean).join('<br>');
+            }
+            const repFoot = document.getElementById('repFooterContact');
+            if (repFoot) repFoot.innerText = s.footerPhone || '';
+
+            const stmtRight = document.getElementById('stmtHeaderRight');
+            if (stmtRight) {
+                const locPart = [s.districtLine.replace('مديرية ', ''), s.neighborhoodLine.replace('الحي: ', '')].filter(Boolean).join(' - ');
+                stmtRight.innerHTML = [s.projectName, [locPart, s.headerPhone].filter(Boolean).join(' | ')].filter(Boolean).join('<br>');
+            }
+
+            document.getElementById('setUnitPrice').value = db.settings.unitPrice || 850;
+            document.getElementById('setCollectorName').value = db.settings.collectorName || '';
+            document.getElementById('setInvoiceWarning').value = db.settings.invoiceWarning;
+            document.getElementById('waTemplateInput').value = db.settings.waTemplate || defaultWaTemplate;
+            if (db.settings.logo) {
+                const repLogo = document.getElementById('reportLogo');
+                repLogo.src = db.settings.logo;
+                repLogo.style.display = 'block';
+            }
+        }
+
+        function saveSettings() {
+            db.settings.unitPrice = parseFloat(document.getElementById('setUnitPrice').value) || 850;
+            db.settings.collectorName = document.getElementById('setCollectorName').value.trim();
+            db.settings.invoiceWarning = document.getElementById('setInvoiceWarning').value.trim();
+            db.settings.waTemplate = document.getElementById('waTemplateInput').value;
+            saveDB();
+            applySettingsToUI();
+            refreshAllViews();
+            alert('تم حفظ الإعدادات بنجاح!');
+        }
+
+        function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                db.settings.logo = e.target.result;
+                saveDB();
+                applySettingsToUI();
+                refreshAllViews();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function exportBackupJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db, null, 2));
+            const dlAnchor = document.createElement('a');
+            dlAnchor.setAttribute("href", dataStr);
+            dlAnchor.setAttribute("download", `نسخة_احتياطية_مشروع_البدوي_${new Date().toISOString().split('T')[0]}.json`);
+            document.body.appendChild(dlAnchor);
+            dlAnchor.click();
+            dlAnchor.remove();
+        }
+
+        function importBackupJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported && imported.subscribers && imported.readings) {
+                        db = imported;
+                        saveDB();
+                        applySettingsToUI();
+                        refreshAllViews();
+                        alert('تمت استعادة النسخة الاحتياطية بنجاح!');
+                    } else {
+                        alert('ملف النسخة الاحتياطية غير صالح!');
+                    }
+                } catch (err) {
+                    alert('حدث خطأ أثناء قراءة الملف.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        window.onload = function() {
+            loadDB();
+            refreshAllViews();
+        };
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker.register("./sw.js").catch(() => {});
+            });
+        }
+    </script>
+</body>
+</html>
