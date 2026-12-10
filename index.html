@@ -724,6 +724,9 @@
         <button class="nav-btn" onclick="switchTab('monthly-entry', this)">
             <i class="fa-solid fa-gauge-high"></i> الإدخال النصف شهري والتحصيل (24 دورة/سنة)
         </button>
+        <button class="nav-btn" onclick="switchTab('service-management', this)">
+            <i class="fa-solid fa-faucet"></i> إدارة إيقاف وإعادة الخدمة
+        </button>
         <button class="nav-btn" onclick="switchTab('whatsapp-center', this)">
             <i class="fa-brands fa-whatsapp"></i> إشعارات الواتساب للمشتركين
         </button>
@@ -830,6 +833,16 @@
                 </div>
             </div>
 
+            <div class="card-box" style="margin-top:16px;border-right:4px solid #0f766e;">
+                <div class="card-header"><h3><i class="fa-solid fa-chart-line"></i> ملخص سجل الفترات الجديد</h3><span style="font-size:.8rem;color:#64748b">مستقل عن مؤشرات النظام السابق</span></div>
+                <div class="stats-grid">
+                    <div class="stat-card blue"><div class="stat-info"><h4>عدد الفواتير الجديدة</h4><h2 id="statLedgerCount">0</h2></div><i class="fa-solid fa-file-invoice stat-icon"></i></div>
+                    <div class="stat-card orange"><div class="stat-info"><h4>إجمالي المستحق</h4><h2 id="statLedgerDue">0</h2></div><i class="fa-solid fa-coins stat-icon"></i></div>
+                    <div class="stat-card green"><div class="stat-info"><h4>إجمالي المحصل</h4><h2 id="statLedgerPaid">0</h2></div><i class="fa-solid fa-hand-holding-dollar stat-icon"></i></div>
+                    <div class="stat-card red"><div class="stat-info"><h4>إجمالي المتبقي</h4><h2 id="statLedgerRemaining">0</h2></div><i class="fa-solid fa-scale-unbalanced stat-icon"></i></div>
+                </div>
+            </div>
+
             <div class="card-box">
                 <div class="card-header">
                     <h3><i class="fa-solid fa-bolt"></i> اختصارات سريعة</h3>
@@ -837,8 +850,8 @@
                 <div style="display: flex; gap: 10px; flex-wrap: wrap;">
                     <button class="btn btn-primary" onclick="openSubModal()"><i class="fa-solid fa-user-plus"></i> إضافة مشترك</button>
                     <button class="btn btn-success" onclick="switchTab('monthly-entry', document.querySelectorAll('.nav-btn')[2])"><i class="fa-solid fa-pen-to-square"></i> إدخال القراءات</button>
-                    <button class="btn btn-whatsapp" onclick="switchTab('whatsapp-center', document.querySelectorAll('.nav-btn')[3])"><i class="fa-brands fa-whatsapp"></i> إشعارات الواتساب</button>
-                    <button class="btn btn-warning" onclick="switchTab('invoices-print', document.querySelectorAll('.nav-btn')[5])"><i class="fa-solid fa-print"></i> طباعة الفواتير</button>
+                    <button class="btn btn-whatsapp" onclick="switchTab('whatsapp-center', document.querySelectorAll('.nav-btn')[4])"><i class="fa-brands fa-whatsapp"></i> إشعارات الواتساب</button>
+                    <button class="btn btn-warning" onclick="switchTab('invoices-print', document.querySelectorAll('.nav-btn')[6])"><i class="fa-solid fa-print"></i> طباعة الفواتير</button>
                     <button class="btn btn-outline" onclick="exportBackupJSON()"><i class="fa-solid fa-download"></i> نسخة احتياطية</button>
                 </div>
             </div>
@@ -869,6 +882,27 @@
                         <tbody id="subscribersTableBody"></tbody>
                     </table>
                 </div>
+            </div>
+        </section>
+
+        <!-- إدارة إيقاف وإعادة الخدمة -->
+        <section id="service-management" class="section">
+            <div class="card-box">
+                <div class="card-header">
+                    <h3><i class="fa-solid fa-faucet"></i> إدارة إيقاف وإعادة الخدمة</h3>
+                    <span class="badge badge-active">سجل مستقل لحركات الخدمة</span>
+                </div>
+                <p style="color:#64748b;line-height:1.8;margin-bottom:14px">
+                    سجّل قراءة العداد عند إيقاف المياه، ثم القراءة الافتتاحية عند إعادة الخدمة. لا تستخدم هذا القسم لإيقاف التحصيل المالي.
+                    تُحفظ كل حركة في سجل مستقل وتُستخدم في مراجعة استهلاك الفترات المتداخلة.
+                </p>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead><tr><th>م</th><th>اسم المشترك</th><th>رقم العداد</th><th>الحالة الحالية</th><th>آخر قراءة مسجلة</th><th>الإجراء</th><th>السجل</th></tr></thead>
+                        <tbody id="serviceManagementTableBody"></tbody>
+                    </table>
+                </div>
+                <p style="font-size:.82rem;color:#b45309;margin-top:12px">تنبيه: إذا كانت هناك فاتورة لفترة تتقاطع مع تاريخ الإيقاف أو العودة، راجعها قبل اعتمادها نهائياً.</p>
             </div>
         </section>
 
@@ -911,6 +945,43 @@
                     </table>
                 </div>
             </div>
+
+            <div class="card-box" style="margin-top:18px; border:2px dashed #0f766e;">
+                <div class="card-header">
+                    <h3><i class="fa-solid fa-flask"></i> تجربة نظام الفترات الجديد</h3>
+                    <button class="btn btn-outline" type="button" onclick="togglePeriodPilot()">فتح / إغلاق التجربة</button>
+                </div>
+                <p style="font-size:0.86rem;color:#64748b;">هذه مساحة مستقلة لا تغيّر الفواتير القديمة ولا شاشة الإدخال الحالية. لا تُنشأ سجلات جديدة إلا بعد الضغط على زر التهيئة أدناه.</p>
+                <div id="periodPilotPanel" style="display:none;">
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:12px 0;">
+                        <label>النظام الافتراضي<br><select id="pilotDefaultMode" class="table-input"><option value="cycle">نصف شهري (1–15 و16–آخر الشهر)</option><option value="monthly">شهري</option></select></label>
+                        <button class="btn btn-outline" type="button" onclick="savePilotDefaultMode()">حفظ النظام الافتراضي</button>
+                    </div>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:12px 0;padding:10px;background:#f8fafc;border-radius:8px;">
+                        <strong style="width:100%">تغيير نظام التحصيل ابتداءً من تاريخ محدد</strong>
+                        <label>تاريخ بدء النظام الجديد<br><input id="pilotTransitionDate" type="date" class="table-input"></label>
+                        <label>النظام الجديد<br><select id="pilotTransitionMode" class="table-input"><option value="monthly">شهري</option><option value="cycle">نصف شهري</option></select></label>
+                        <button class="btn btn-outline" type="button" onclick="addPilotTransition()">إضافة تغيير النظام</button>
+                    </div>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:12px 0;padding:10px;background:#fff7ed;border-radius:8px;">
+                        <strong style="width:100%">إيقاف التحصيل خلال فترة</strong>
+                        <label>من تاريخ<br><input id="pilotPauseStart" type="date" class="table-input"></label>
+                        <label>إلى تاريخ<br><input id="pilotPauseEnd" type="date" class="table-input"></label>
+                        <label>السبب (اختياري)<br><input id="pilotPauseNote" type="text" class="table-input" placeholder="سبب الإيقاف"></label>
+                        <button class="btn btn-warning" type="button" onclick="addPilotPause()">إضافة فترة إيقاف</button>
+                    </div>
+                    <div id="pilotConfigSummary" style="font-size:.85rem;color:#475569;margin:8px 0"></div>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:12px 0;">
+                        <label>من تاريخ<br><input id="pilotStartDate" type="date" class="table-input"></label>
+                        <label>إلى تاريخ<br><input id="pilotEndDate" type="date" class="table-input"></label>
+                        <button class="btn btn-outline" type="button" onclick="previewBillingPeriods()">عرض الفترات</button>
+                        <button class="btn btn-warning" type="button" onclick="initializePilotPeriodRecords()">تهيئة سجلات الفترة المختارة</button>
+                    </div>
+                    <div id="pilotPeriodsList" style="margin:10px 0;"></div>
+                    <div id="pilotPeriodEditor"></div>
+                    <p id="pilotStatus" role="status" style="font-weight:700;margin-top:10px;"></p>
+                </div>
+            </div>
         </section>
 
         <!-- 4. قسم إشعارات الواتساب للمشتركين -->
@@ -919,10 +990,14 @@
                 <div class="card-header">
                     <h3><i class="fa-brands fa-whatsapp" style="color:var(--whatsapp-dark)"></i> إرسال فواتير وإشعارات الواتساب (<span id="waPeriodLabel"></span>)</h3>
                     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <select id="waBillingSource" onchange="renderWhatsAppList()" style="padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border); font-weight: 700;">
+                            <option value="LEGACY">النظام السابق</option>
+                            <option value="NEW_LEDGER">نظام الفترات الجديد</option>
+                        </select>
                         <select id="waFilterType" onchange="renderWhatsAppList()" style="padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border); font-weight: 700;">
                             <option value="ALL">جميع المشتركين</option>
                             <option value="UNSENT">لم تُرسل لهم الرسالة بعد فقط</option>
-                            <option value="SENT">تم الإرسال لهم مسبقاً فقط</option>
+                            <option value="SENT">تم فتح واتساب لهم مسبقاً فقط</option>
                             <option value="UNPAID">المشتركون الذين عليهم متبقي / مستحقات فقط</option>
                         </select>
                         <button class="btn btn-outline" onclick="copyAllWhatsAppMessages()"><i class="fa-regular fa-copy"></i> نسخ جميع الرسائل</button>
@@ -930,7 +1005,7 @@
                 </div>
 
                 <div class="form-group" style="margin-bottom: 15px;">
-                    <label>قالب رسالة الواتساب (يمكنك التعديل والرموز تُستبدل تلقائياً لكل مشترك):</label>
+                    <label>قالب رسالة الواتساب (يُفتح واتساب برسالة مجهزة، ثم اضغط إرسال داخل واتساب):</label>
                     <textarea id="waTemplateInput" rows="5" oninput="saveWaTemplate(); renderWhatsAppList();"></textarea>
                     <small style="color:#64748b;">
                         الرموز المتاحة: <code>{الاسم}</code>، <code>{العداد}</code>، <code>{الشهر}</code>، <code>{السنة}</code>، <code>{السابقة}</code>، <code>{الجديدة}</code>، <code>{الوحدات}</code>، <code>{القيمة}</code>، <code>{المتأخرات}</code>، <code>{الإجمالي}</code>، <code>{المسلم}</code>، <code>{المتبقي}</code>
@@ -968,6 +1043,7 @@
                             <option value="CYCLE_1">1. كشف الدورة الأولى (1 - 15) منفصل</option>
                             <option value="CYCLE_2">2. كشف الدورة الثانية (16 - نهاية الشهر) منفصل</option>
                             <option value="MONTHLY_COMBINED">3. كشف الشهر الكامل (يجمع الدورتين معاً)</option>
+                            <option value="NEW_LEDGER">4. كشف فترات النظام الجديد للشهر المحدد</option>
                         </select>
                         <button class="btn btn-success" onclick="exportMonthlyExcel()"><i class="fa-solid fa-file-excel"></i> تصدير Excel</button>
                         <button class="btn btn-primary" onclick="printLandscapeReport()"><i class="fa-solid fa-print"></i> طباعة / PDF (أفقي)</button>
@@ -1031,7 +1107,9 @@
                             <option value="CYCLE_1">الدورة الأولى (1 - 15) فقط</option>
                             <option value="CYCLE_2">الدورة الثانية (16 - نهاية الشهر) فقط</option>
                             <option value="FULL_MONTH">بنظام الشهر الكامل (دمج الدورتين معاً)</option>
+                            <option value="NEW_LEDGER">فواتير النظام الجديد (سجل الفترات)</option>
                         </select>
+                        <select id="ledgerInvoicePeriod" onchange="renderInvoicesPreview()" style="display:none; padding:8px 10px; border:1px solid var(--border); border-radius:6px; font-weight:800; background:#ecfdf5; color:#047857; min-width:220px;"></select>
                         <select id="invoiceFilterSub" onchange="renderInvoicesPreview()" style="padding: 8px; border-radius: 6px; border: 1px solid var(--border); font-weight: 700; flex: 1; min-width: 200px;">
                             <option value="ALL">طباعة فواتير جميع المشتركين (دفعة واحدة)</option>
                         </select>
@@ -1114,6 +1192,8 @@
                             <option value="H2">النصف الثاني من السنة (يوليو - ديسمبر | دورات 13 إلى 24)</option>
                             <option value="FINAL_YEAR">كشف الحساب الختامي السنوي (السنة المختارة كاملة | 24 دورة)</option>
                             <option value="FINAL_ALL">كشف الحساب الختامي التراكمي العام (من بداية المشروع حتى الآن)</option>
+                            <option value="NEW_LEDGER_YEAR">كشف سجل الفترات الجديد للسنة المحددة</option>
+                            <option value="NEW_LEDGER_ALL">كشف سجل الفترات الجديد التراكمي</option>
                         </select>
                         <button class="btn btn-success" onclick="exportProjectFinancialsExcel()"><i class="fa-solid fa-file-excel"></i> تصدير Excel</button>
                         <button class="btn btn-primary" onclick="printLandscapeReport()"><i class="fa-solid fa-print"></i> طباعة / PDF (أفقي)</button>
@@ -1427,8 +1507,17 @@
                         throw new Error('بيانات قاعدة البيانات غير مكتملة');
                     }
                     db.settings = { ...defaultProjectHeader, ...(db.settings || {}) };
+                    // بنية مستقلة للفترات الجديدة؛ لا تمس سجلات القراءات التاريخية.
+                    db.billing = normalizeBillingConfig(db.billing);
+                    db.periodLedger = normalizePeriodLedger(db.periodLedger);
+                    db.meterReplacements = Array.isArray(db.meterReplacements) ? db.meterReplacements : [];
+                    db.serviceEvents = Array.isArray(db.serviceEvents) ? db.serviceEvents : [];
                     if (!db.settings.waTemplate) db.settings.waTemplate = defaultWaTemplate;
                 } else {
+                    db.billing = normalizeBillingConfig(db.billing);
+                    db.periodLedger = normalizePeriodLedger(db.periodLedger);
+                    db.meterReplacements = [];
+                    db.serviceEvents = [];
                     saveDB();
                 }
             } catch (error) {
@@ -1479,6 +1568,398 @@
             return { year, month: month - 1, cycle: 2 };
         }
 
+        // ==========================================
+        // محرك الفترات الجديد (منفصل عن السجلات القديمة)
+        // ==========================================
+        function normalizeBillingConfig(config) {
+            const source = config && typeof config === 'object' ? config : {};
+            const validDate = value => {
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ''))) return false;
+                const d = new Date(`${value}T00:00:00Z`);
+                return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
+            };
+
+            // إذا تكرر تاريخ تغيير النظام نعتمد آخر اختيار محفوظ لذلك التاريخ فقط.
+            const transitionMap = new Map();
+            (Array.isArray(source.transitions) ? source.transitions : []).forEach(item => {
+                if (item && validDate(item.effectiveDate) && ['monthly', 'cycle'].includes(item.mode)) {
+                    transitionMap.set(item.effectiveDate, { effectiveDate: item.effectiveDate, mode: item.mode });
+                }
+            });
+            const transitions = Array.from(transitionMap.values())
+                .sort((a, b) => a.effectiveDate.localeCompare(b.effectiveDate));
+
+            // دمج فترات الإيقاف المتداخلة أو المتلاصقة لمنع إنشاء حدود متعارضة.
+            const rawPauses = (Array.isArray(source.pauses) ? source.pauses : [])
+                .filter(item => item && validDate(item.startDate) && validDate(item.endDate) && item.endDate >= item.startDate)
+                .map(item => ({ startDate: item.startDate, endDate: item.endDate, note: String(item.note || '') }))
+                .sort((a, b) => a.startDate.localeCompare(b.startDate));
+            const pauses = [];
+            rawPauses.forEach(item => {
+                const last = pauses[pauses.length - 1];
+                const dayAfterLast = last ? billingDateISO(addBillingDays(parseBillingDate(last.endDate), 1)) : '';
+                if (last && item.startDate <= dayAfterLast) {
+                    if (item.endDate > last.endDate) last.endDate = item.endDate;
+                    if (item.note && !last.note) last.note = item.note;
+                } else {
+                    pauses.push({ ...item });
+                }
+            });
+
+            return {
+                schemaVersion: 1,
+                defaultMode: source.defaultMode === 'monthly' ? 'monthly' : 'cycle',
+                transitions,
+                pauses
+            };
+        }
+
+        function parseBillingDate(iso) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ''))) return null;
+            const d = new Date(`${iso}T00:00:00Z`);
+            return Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== iso ? null : d;
+        }
+
+        function billingDateISO(date) { return date.toISOString().slice(0, 10); }
+
+        function addBillingDays(date, count) {
+            const d = new Date(date.getTime());
+            d.setUTCDate(d.getUTCDate() + count);
+            return d;
+        }
+
+        function billingModeOnDate(isoDate, config = db.billing) {
+            const cfg = normalizeBillingConfig(config);
+            let mode = cfg.defaultMode;
+            cfg.transitions.forEach(item => { if (item.effectiveDate <= isoDate) mode = item.mode; });
+            return mode;
+        }
+
+        function nextBillingBoundary(date, mode) {
+            const y = date.getUTCFullYear(), m = date.getUTCMonth(), day = date.getUTCDate();
+            if (mode === 'monthly') return new Date(Date.UTC(y, m + 1, 1));
+            return day <= 15 ? new Date(Date.UTC(y, m, 16)) : new Date(Date.UTC(y, m + 1, 1));
+        }
+
+        function buildBillingPeriods(startISO, endISO, config = db.billing) {
+            const start = parseBillingDate(startISO), end = parseBillingDate(endISO);
+            if (!start || !end || start > end) throw new Error('نطاق التواريخ غير صحيح');
+            const cfg = normalizeBillingConfig(config);
+            const periods = [];
+            let cursor = start, guard = 0;
+            while (cursor <= end) {
+                if (guard++ >= 5000) throw new Error('تجاوز محرك الفترات الحد الآمن');
+                const cursorISO = billingDateISO(cursor);
+                const mode = billingModeOnDate(cursorISO, cfg);
+                let next = nextBillingBoundary(cursor, mode);
+                if (!(next instanceof Date) || Number.isNaN(next.getTime()) || next <= cursor) {
+                    throw new Error('تعذر تحديد الحد التالي للفترة');
+                }
+                const transition = cfg.transitions.find(x => x.effectiveDate > cursorISO);
+                if (transition) {
+                    const transitionDate = parseBillingDate(transition.effectiveDate);
+                    if (transitionDate && transitionDate < next) next = transitionDate;
+                }
+                cfg.pauses.forEach(p => {
+                    const ps = parseBillingDate(p.startDate), pe = addBillingDays(parseBillingDate(p.endDate), 1);
+                    if (ps > cursor && ps < next) next = ps;
+                    if (pe > cursor && pe < next) next = pe;
+                });
+                let periodEnd = addBillingDays(next, -1);
+                if (periodEnd > end) periodEnd = end;
+                const endISO = billingDateISO(periodEnd);
+                const pause = cfg.pauses.find(p => p.startDate <= cursorISO && p.endDate >= cursorISO);
+                periods.push({
+                    id: `P-${cursorISO.replace(/-/g, '')}-${endISO.replace(/-/g, '')}-${mode}`,
+                    billingMode: mode,
+                    periodStart: cursorISO,
+                    periodEnd: endISO,
+                    status: pause ? 'paused' : 'open',
+                    pauseNote: pause ? pause.note : ''
+                });
+                cursor = addBillingDays(periodEnd, 1);
+            }
+            assertBillingPeriodsContinuous(periods, startISO, endISO);
+            return periods;
+        }
+
+        // ضمان أن الفترات تغطي النطاق المطلوب مرة واحدة بلا فجوات أو تداخل.
+        function assertBillingPeriodsContinuous(periods, startISO, endISO) {
+            if (!Array.isArray(periods) || !periods.length) throw new Error('لا توجد فترات ضمن النطاق المحدد');
+            if (periods[0].periodStart !== startISO || periods[periods.length - 1].periodEnd !== endISO) {
+                throw new Error('محرك الفترات لم يغطِّ كامل النطاق المطلوب');
+            }
+            for (let i = 0; i < periods.length; i++) {
+                const item = periods[i];
+                if (!parseBillingDate(item.periodStart) || !parseBillingDate(item.periodEnd) || item.periodStart > item.periodEnd) {
+                    throw new Error('وجدت فترة ذات تواريخ غير صحيحة');
+                }
+                if (i > 0) {
+                    const expected = billingDateISO(addBillingDays(parseBillingDate(periods[i - 1].periodEnd), 1));
+                    if (item.periodStart !== expected) throw new Error('وجدت فجوة أو تداخلاً بين فترتين');
+                }
+            }
+            return true;
+        }
+
+        function getBillingPeriodForDate(isoDate, startISO, endISO, config = db.billing) {
+            if (!parseBillingDate(isoDate)) throw new Error('تاريخ البحث غير صحيح');
+            return buildBillingPeriods(startISO, endISO, config)
+                .find(period => period.periodStart <= isoDate && period.periodEnd >= isoDate) || null;
+        }
+
+
+        // ==========================================
+        // طبقة سجل الفواتير الجديدة (لا تكتب فوق السجلات التاريخية)
+        // ==========================================
+        function normalizePeriodLedger(value) {
+            const source = value && typeof value === 'object' ? value : {};
+            return {
+                schemaVersion: 1,
+                records: source.records && typeof source.records === 'object' && !Array.isArray(source.records)
+                    ? source.records : {}
+            };
+        }
+
+        function billingRecordKey(periodId, subscriberId) {
+            return `${String(periodId)}::${String(subscriberId)}`;
+        }
+
+        function getLegacyReadingBefore(subscriberId, beforeISO) {
+            const candidates = [];
+            Object.keys(db.readings || {}).forEach(key => {
+                const match = /^(\d{4})-(\d{2})-C([12])$/.exec(key);
+                if (!match) return;
+                const year = Number(match[1]), month = Number(match[2]), cycle = Number(match[3]);
+                const record = db.readings[key] && db.readings[key][subscriberId];
+                if (!record) return;
+                const endDay = cycle === 1 ? 15 : new Date(Date.UTC(year, month, 0)).getUTCDate();
+                const endDate = `${year}-${String(month).padStart(2,'0')}-${String(endDay).padStart(2,'0')}`;
+                const startDay = cycle === 1 ? 1 : 16;
+                const startDate = `${year}-${String(month).padStart(2,'0')}-${String(startDay).padStart(2,'0')}`;
+                if (endDate < beforeISO) candidates.push({ startDate, endDate, record });
+            });
+            candidates.sort((a,b) => a.endDate.localeCompare(b.endDate));
+            if (!candidates.length) return null;
+            const last = candidates[candidates.length - 1].record;
+            const totals = calcRecordTotals(last);
+            return {
+                startDate: candidates[candidates.length - 1].startDate,
+                endDate: candidates[candidates.length - 1].endDate,
+                reading: last.currRead !== '' && last.currRead != null ? Number(last.currRead) : Number(last.prevRead) || 0,
+                arrears: Math.max(0, totals.totalDue - (Number(last.paid) || 0))
+            };
+        }
+
+        function getLastPeriodLedgerRecord(subscriberId, beforeISO) {
+            const records = Object.values(normalizePeriodLedger(db.periodLedger).records)
+                .filter(r => r && String(r.subscriberId) === String(subscriberId) && r.periodEnd < beforeISO)
+                .sort((a,b) => String(a.periodEnd).localeCompare(String(b.periodEnd)));
+            return records.length ? records[records.length - 1] : null;
+        }
+
+        function getOrCreateBillingRecord(period, subscriber) {
+            if (!period || !subscriber || subscriber.id == null || !String(subscriber.id).trim() || !period.id) {
+                throw new Error('بيانات الفترة أو المشترك غير مكتملة');
+            }
+            if (!parseBillingDate(period.periodStart) || !parseBillingDate(period.periodEnd) || period.periodStart > period.periodEnd) {
+                throw new Error('تواريخ الفترة غير صحيحة؛ لم يتم إنشاء الفاتورة');
+            }
+            if (!['cycle', 'monthly'].includes(period.billingMode)) throw new Error('نظام التحصيل للفترة غير معروف');
+            if (period.status === 'paused') return null;
+            db.periodLedger = normalizePeriodLedger(db.periodLedger);
+            const key = billingRecordKey(period.id, subscriber.id);
+            const records = db.periodLedger.records;
+            if (records[key]) {
+                const existing = records[key];
+                // لا نسمح بإعادة استخدام معرّف فترة لسجل بتاريخ مختلف.
+                if (existing.periodStart !== period.periodStart || existing.periodEnd !== period.periodEnd || existing.billingMode !== period.billingMode) {
+                    throw new Error('معرّف الفترة مستخدم مسبقاً ببيانات مختلفة؛ لم يتم تعديل السجل المحفوظ');
+                }
+                return existing;
+            }
+            // منع إنشاء فاتورتين متداخلتين للمشترك نفسه حتى لو اختلف معرّف الفترة.
+            const overlapping = Object.values(records).find(existing => existing && String(existing.subscriberId) === String(subscriber.id)
+                && String(existing.periodStart) <= period.periodEnd && String(existing.periodEnd) >= period.periodStart);
+            if (overlapping) throw new Error('توجد فاتورة أخرى لهذا المشترك تتداخل مع هذه الفترة؛ راجع سجل الفترات أولاً');
+
+            const beforeISO = period.periodStart;
+            const priorLedger = getLastPeriodLedgerRecord(subscriber.id, beforeISO);
+            const priorLegacy = getLegacyReadingBefore(subscriber.id, beforeISO);
+            let previousReading = Number(subscriber.initialReading) || 0;
+            let arrears = Number(subscriber.openingBalance) || 0;
+            if (priorLedger && (!priorLegacy || priorLedger.periodEnd >= priorLegacy.endDate)) {
+                previousReading = Number(priorLedger.currentReading) || 0;
+                arrears = calculateBillingRecordTotals(priorLedger).remaining;
+            } else if (priorLegacy) {
+                previousReading = priorLegacy.reading;
+                arrears = priorLegacy.arrears;
+            }
+            // عند استبدال العداد، تكون قراءة بداية العداد الجديد هي نقطة الانطلاق
+            // لأول فترة تبدأ بعد الاستبدال، مع الإبقاء على المتأخرات السابقة كما هي.
+            const latestReplacement = (Array.isArray(db.meterReplacements) ? db.meterReplacements : [])
+                .filter(x => x && String(x.subscriberId) === String(subscriber.id) && x.effectiveDate < period.periodStart)
+                .sort((a,b) => String(a.effectiveDate).localeCompare(String(b.effectiveDate))).pop();
+            // إذا وقع الاستبدال أثناء الفترة السابقة، فبداية الفترة الجديدة تكون من قراءة العداد الجديد.
+            const priorPeriodStart = priorLedger ? priorLedger.periodStart : (priorLegacy ? priorLegacy.startDate : '');
+            if (latestReplacement && (!priorPeriodStart || latestReplacement.effectiveDate > priorPeriodStart)) {
+                previousReading = Number(latestReplacement.newStartReading) || 0;
+            }
+
+            const serviceEventsSnapshot = (db.serviceEvents || [])
+                .filter(e => String(e.subscriberId) === String(subscriber.id)
+                    && String(e.stopDate) <= period.periodEnd
+                    && String(e.restartDate || '9999-12-31') >= period.periodStart)
+                .map(e => ({ id: e.id, stopDate: e.stopDate, stopReading: Number(e.stopReading), restartDate: e.restartDate || null, restartReading: e.restartReading == null ? null : Number(e.restartReading) }))
+                .sort((a,b) => String(a.stopDate).localeCompare(String(b.stopDate)));
+            const openStopAtPeriodEnd = serviceEventsSnapshot.filter(e => !e.restartDate || e.restartDate > period.periodEnd).pop();
+            const record = {
+                periodId: period.id,
+                subscriberId: subscriber.id,
+                billingMode: period.billingMode,
+                periodStart: period.periodStart,
+                periodEnd: period.periodEnd,
+                // لقطة ثابتة لأحداث الخدمة حتى لا تتغير الفاتورة التاريخية بتعديل سجل الخدمة لاحقاً.
+                serviceEventsSnapshot,
+                subscriberName: String(subscriber.name || ''),
+                meterNumber: String(subscriber.meter || ''),
+                previousReading,
+                currentReading: openStopAtPeriodEnd ? Number(openStopAtPeriodEnd.stopReading) : previousReading,
+                unitPrice: Number(db.settings.unitPrice) || 850,
+                otherFees: 0,
+                arrears,
+                paid: 0,
+                payDate: '',
+                note: '',
+                locked: false,
+                createdAt: new Date().toISOString()
+            };
+            records[key] = record;
+            saveDB();
+            return record;
+        }
+
+        // يحسب الاستهلاك من المقاطع التي كانت الخدمة فيها فعالة فقط.
+        // أحداث الخدمة محفوظة كلقطة داخل الفاتورة حتى لا تتغير الفواتير التاريخية لاحقاً.
+        function calculateServiceAdjustedUnits(record) {
+            const previous = Number(record.previousReading) || 0;
+            const current = Number(record.currentReading) || 0;
+            const events = Array.isArray(record.serviceEventsSnapshot) ? record.serviceEventsSnapshot.slice().sort((a,b) => String(a.stopDate).localeCompare(String(b.stopDate))) : [];
+            if (!events.length) return Math.max(0, current - previous);
+            let cursorReading = previous;
+            let units = 0;
+            let stopped = false;
+            for (const event of events) {
+                const stopDate = String(event.stopDate || '');
+                const restartDate = event.restartDate ? String(event.restartDate) : '';
+                if (stopDate > record.periodEnd || (restartDate && restartDate < record.periodStart)) continue;
+                if (stopDate < record.periodStart) {
+                    if (restartDate && restartDate <= record.periodEnd) {
+                        cursorReading = Number(event.restartReading);
+                        stopped = false;
+                    } else {
+                        stopped = true;
+                    }
+                    continue;
+                }
+                const stopReading = Number(event.stopReading);
+                if (!Number.isFinite(stopReading) || stopReading < cursorReading) throw new Error('قراءة الإيقاف المحفوظة أقل من قراءة بداية مقطع الخدمة');
+                units += stopReading - cursorReading;
+                stopped = true;
+                if (restartDate && restartDate <= record.periodEnd) {
+                    const restartReading = Number(event.restartReading);
+                    if (!Number.isFinite(restartReading) || restartReading < stopReading) throw new Error('قراءة إعادة التشغيل المحفوظة غير صحيحة');
+                    cursorReading = restartReading;
+                    stopped = false;
+                }
+            }
+            if (!stopped) {
+                if (current < cursorReading) throw new Error('القراءة الحالية أقل من القراءة الافتتاحية بعد إعادة التشغيل');
+                units += current - cursorReading;
+            }
+            return Math.max(0, units);
+        }
+
+        function calculateBillingRecordTotals(record) {
+            const units = calculateServiceAdjustedUnits(record);
+            const configuredPrice = Number(db.settings.unitPrice) || 850;
+            const unitPrice = Number.isFinite(Number(record.unitPrice)) && Number(record.unitPrice) > 0 ? Number(record.unitPrice) : configuredPrice;
+            const consumption = units * unitPrice;
+            const fees = Math.max(0, Number(record.otherFees) || 0);
+            const arrears = Math.max(0, Number(record.arrears) || 0);
+            const totalDue = consumption + fees + arrears;
+            const paid = Math.max(0, Number(record.paid) || 0);
+            return { units, unitPrice, consumption, fees, arrears, totalDue, paid, remaining: Math.max(0, totalDue - paid), overpayment: Math.max(0, paid - totalDue) };
+        }
+
+        function updateBillingRecord(periodId, subscriberId, field, value) {
+            const allowed = ['currentReading', 'unitPrice', 'otherFees', 'paid', 'payDate', 'note'];
+            if (!allowed.includes(field)) throw new Error('هذا الحقل غير قابل للتعديل');
+            const key = billingRecordKey(periodId, subscriberId);
+            const record = db.periodLedger && db.periodLedger.records && db.periodLedger.records[key];
+            if (!record) throw new Error('لم يتم العثور على سجل الفاتورة');
+            if (record.locked) throw new Error('هذه الفترة مغلقة ولا يمكن تعديلها');
+            if (['payDate','note'].includes(field)) record[field] = String(value || '');
+            else {
+                const number = Number(value);
+                if (!Number.isFinite(number) || number < 0) throw new Error('أدخل قيمة رقمية صحيحة غير سالبة');
+                if (field === 'currentReading' && number < Number(record.previousReading || 0)) {
+                    throw new Error('القراءة الجديدة لا يمكن أن تقل عن القراءة السابقة؛ إذا تم استبدال العداد فسجّل عملية الاستبدال أولاً');
+                }
+                if (field === 'unitPrice' && number <= 0) throw new Error('سعر الوحدة يجب أن يكون أكبر من صفر');
+                if (field === 'paid' && number > calculateBillingRecordTotals(record).totalDue) {
+                    throw new Error('المبلغ المدفوع أكبر من إجمالي المستحق؛ راجع الفاتورة قبل تسجيل التحصيل');
+                }
+                record[field] = number;
+            }
+            if (field === 'paid' && record.paid > 0 && !record.payDate) {
+                record.payDate = billingDateISO(new Date());
+            }
+            saveDB();
+            return calculateBillingRecordTotals(record);
+        }
+
+        // تحصيلات مستقلة غير قابلة للمحو من شاشة الإدخال؛ يحتفظ paid بإجمالي
+        // المبالغ السابقة للتوافق، وتُضاف كل عملية جديدة كسطر إيصال مستقل.
+        function registerBillingPayment(periodId, subscriberId, amount, payDate, note) {
+            const key = billingRecordKey(periodId, subscriberId);
+            const record = db.periodLedger && db.periodLedger.records && db.periodLedger.records[key];
+            if (!record) throw new Error('لم يتم العثور على فاتورة المشترك');
+            if (record.locked) throw new Error('الفاتورة مغلقة ولا تقبل تحصيلاً جديداً');
+            const value = Number(amount);
+            if (!Number.isFinite(value) || value <= 0) throw new Error('أدخل مبلغ تحصيل أكبر من صفر');
+            const date = payDate || billingDateISO(new Date());
+            if (!parseBillingDate(date)) throw new Error('تاريخ التحصيل غير صحيح');
+            const totals = calculateBillingRecordTotals(record);
+            if (value > totals.remaining) throw new Error('مبلغ التحصيل أكبر من الرصيد المتبقي');
+            if (!Array.isArray(record.payments)) record.payments = [];
+            const payment = { id: `PAY-${Date.now()}-${record.payments.length + 1}`, amount: value, date, note: String(note || '').slice(0,250), createdAt: new Date().toISOString() };
+            record.payments.push(payment);
+            record.paid = totals.paid + value;
+            record.payDate = date;
+            saveDB();
+            return { payment, totals: calculateBillingRecordTotals(record) };
+        }
+
+        function getBillingPaymentHistory(periodId, subscriberId) {
+            const key = billingRecordKey(periodId, subscriberId);
+            const record = db.periodLedger && db.periodLedger.records && db.periodLedger.records[key];
+            return record && Array.isArray(record.payments) ? record.payments.slice().sort((a,b) => String(a.date).localeCompare(String(b.date))) : [];
+        }
+
+        function lockBillingRecord(periodId, subscriberId) {
+            const key = billingRecordKey(periodId, subscriberId);
+            const record = db.periodLedger && db.periodLedger.records && db.periodLedger.records[key];
+            if (!record) throw new Error('لم يتم العثور على سجل الفاتورة');
+            if (Number(record.currentReading) < Number(record.previousReading)) {
+                throw new Error('القراءة الجديدة أقل من القراءة السابقة؛ راجع العداد قبل إغلاق الفاتورة');
+            }
+            record.locked = true;
+            record.lockedAt = new Date().toISOString();
+            saveDB();
+            return record;
+        }
+
         function switchTab(tabId, btn) {
             document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
             document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -1504,6 +1985,7 @@
 
             syncReportModeWithSelectedCycle();
             renderSubscribersTable();
+            renderServiceManagementTable();
             renderMonthlyEntryTable();
             renderWhatsAppList();
             renderMonthlyReport();
@@ -1537,11 +2019,10 @@
         }
 
         function buildSubscriberWaMessage(sub, year, month) {
+            const { cycle } = getSelectedPeriod();
             const rec = getOrInitRecord(year, month, cycle, sub.id);
             const calc = calcRecordTotals(rec);
             let tpl = db.settings.waTemplate || defaultWaTemplate;
-
-            const { cycle } = getSelectedPeriod();
             const replacements = {
                 "{الاسم}": sub.name,
                 "{العداد}": sub.meter,
@@ -1570,20 +2051,66 @@
             let digits = String(rawPhone || "").replace(/[^0-9]/g, "");
             if (!digits) return "";
             // أرقام اليمن غالباً 9 أرقام تبدأ بـ 7
-            if (digits.length === 9 && digits.startsWith("7")) {
-                digits = "967" + digits;
-            } else if (digits.startsWith("00")) {
-                digits = digits.slice(2);
-            }
+            if (digits.startsWith("00")) digits = digits.slice(2);
+            if (digits.startsWith("0") && digits.length === 10) digits = digits.slice(1);
+            if (digits.length === 9 && digits.startsWith("7")) digits = "967" + digits;
             return digits;
+        }
+
+        function buildLedgerWaMessage(record, subscriber, totals) {
+            let tpl = db.settings.waTemplate || defaultWaTemplate;
+            const start = record.periodStart || '';
+            const end = record.periodEnd || '';
+            const replacements = {
+                "{الاسم}": record.subscriberName || subscriber?.name || '',
+                "{العداد}": record.meterNumber || subscriber?.meter || '',
+                "{الشهر}": start.slice(0,7), "{السنة}": start.slice(0,4),
+                "{الدورة}": record.billingMode === 'monthly' ? 'فترة شهرية' : 'فترة نصف شهرية',
+                "{رقم_الدورة}": `${start} إلى ${end}`,
+                "{السابقة}": record.previousReading, "{الجديدة}": record.currentReading,
+                "{الوحدات}": totals.units, "{القيمة}": totals.consumption.toLocaleString(),
+                "{المتأخرات}": totals.arrears.toLocaleString(), "{الإجمالي}": totals.totalDue.toLocaleString(),
+                "{المسلم}": totals.paid.toLocaleString(), "{المتبقي}": totals.remaining.toLocaleString()
+            };
+            Object.keys(replacements).forEach(key => { tpl = tpl.split(key).join(String(replacements[key] ?? '')); });
+            return `${tpl}\n\nالفترة: ${start} إلى ${end}`;
+        }
+
+        function getSelectedLedgerWhatsAppRecords() {
+            const { year, month } = getSelectedPeriod();
+            const monthStart = `${year}-${String(month).padStart(2,'0')}-01`;
+            const monthEnd = `${year}-${String(month).padStart(2,'0')}-${String(new Date(Date.UTC(year,month,0)).getUTCDate()).padStart(2,'0')}`;
+            return Object.values(normalizePeriodLedger(db.periodLedger).records)
+                .filter(r => r && r.periodStart <= monthEnd && r.periodEnd >= monthStart)
+                .sort((a,b) => String(a.periodStart).localeCompare(String(b.periodStart)) || String(a.subscriberName).localeCompare(String(b.subscriberName),'ar'));
         }
 
         function renderWhatsAppList() {
             const { year, month, cycle } = getSelectedPeriod();
             const filterType = document.getElementById('waFilterType').value;
+            const source = document.getElementById('waBillingSource')?.value || 'LEGACY';
             const tbody = document.getElementById('whatsappTableBody');
             if (!tbody) return;
             tbody.innerHTML = '';
+            if (source === 'NEW_LEDGER') {
+                const rows = getSelectedLedgerWhatsAppRecords().filter(r => {
+                    const sub = db.subscribers.find(x => String(x.id) === String(r.subscriberId));
+                    const searchMatch = !document.getElementById('globalSearch')?.value?.trim() || (r.subscriberName || '').toLowerCase().includes(document.getElementById('globalSearch').value.trim().toLowerCase()) || String(r.meterNumber || '').includes(document.getElementById('globalSearch').value.trim());
+                    const c = calculateBillingRecordTotals(r);
+                    return searchMatch && (filterType !== 'UNPAID' || c.remaining > 0) && (filterType !== 'UNSENT' || !r.waSentAt) && (filterType !== 'SENT' || !!r.waSentAt) && !!sub;
+                });
+                rows.forEach((r, idx) => {
+                    const sub = db.subscribers.find(x => String(x.id) === String(r.subscriberId));
+                    const c = calculateBillingRecordTotals(r);
+                    const sentBadge = r.waSentAt ? `<span class="badge badge-active">فُتح واتساب: ${escapePilotHTML(r.waSentAt)}</span>` : `<span class="badge badge-stopped">لم تُرسل</span>`;
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `<td>${idx+1}</td><td style="text-align:right;font-weight:700">${escapePilotHTML(r.subscriberName)}</td><td dir="ltr">${escapePilotHTML(sub.phone || '-')}</td><td><strong>${c.units}</strong></td><td>${c.totalDue.toLocaleString()}</td><td style="color:var(--success);font-weight:700">${c.paid.toLocaleString()}</td><td style="color:var(--danger);font-weight:800">${c.remaining.toLocaleString()}</td><td>${sentBadge}</td><td><button class="btn btn-whatsapp" style="padding:5px 10px" onclick="sendLedgerWhatsApp('${encodeURIComponent(r.periodId)}','${encodeURIComponent(r.subscriberId)}')"><i class="fa-brands fa-whatsapp"></i> إرسال</button></td>`;
+                    tbody.appendChild(tr);
+                });
+                document.getElementById('waPeriodLabel').innerText = `${monthNames[month]} ${year} — سجلات الفترات الجديدة`;
+                return;
+            }
+            document.getElementById('waPeriodLabel').innerText = getPeriodLabel(year, month, cycle);
 
             db.subscribers.filter(matchesSearch).forEach((sub, idx) => {
                 const rec = getOrInitRecord(year, month, cycle, sub.id);
@@ -1600,7 +2127,7 @@
                 }
 
                 const sentBadge = rec.waSentAt
-                    ? `<span class="badge badge-active" title="تم الإرسال"><i class="fa-solid fa-check-double"></i> أُرسلت: ${rec.waSentAt}</span>`
+                    ? `<span class="badge badge-active" title="تم فتح واتساب"><i class="fa-solid fa-check-double"></i> فُتح واتساب: ${rec.waSentAt}</span>`
                     : `<span class="badge badge-stopped">لم تُرسل</span>`;
 
                 const tr = document.createElement('tr');
@@ -1620,11 +2147,39 @@
                         <button class="btn btn-whatsapp" style="padding:5px 10px;" onclick="sendDirectWhatsApp(${sub.id})">
                             <i class="fa-brands fa-whatsapp"></i> إرسال
                         </button>
-                        ${rec.waSentAt ? `<button class="btn btn-outline" style="padding:5px 7px;" title="تصفير حالة الإرسال" onclick="clearWaSentStatus(${sub.id})"><i class="fa-solid fa-rotate-left"></i></button>` : ''}
+                        ${rec.waSentAt ? `<button class="btn btn-outline" style="padding:5px 7px;" title="تصفير حالة فتح واتساب" onclick="clearWaSentStatus(${sub.id})"><i class="fa-solid fa-rotate-left"></i></button>` : ''}
                     </td>
                 `;
                 tbody.appendChild(tr);
             });
+        }
+
+        function openWhatsAppLink(url) {
+            const opened = window.open(url, '_blank');
+            if (!opened) {
+                window.location.href = url;
+            }
+            return opened;
+        }
+
+        function sendLedgerWhatsApp(encodedPeriodId, encodedSubscriberId) {
+            const periodId = decodeURIComponent(encodedPeriodId);
+            const subscriberId = decodeURIComponent(encodedSubscriberId);
+            const key = billingRecordKey(periodId, subscriberId);
+            const record = db.periodLedger?.records?.[key];
+            const sub = db.subscribers.find(x => String(x.id) === String(subscriberId));
+            if (!record || !sub) return alert('تعذر العثور على سجل الفاتورة أو المشترك.');
+            const phone = formatPhoneForWhatsApp(sub.phone);
+            if (!phone) return alert('لا يوجد رقم هاتف صحيح لهذا المشترك؛ أضف الرقم من بياناته أولاً.');
+            const totals = calculateBillingRecordTotals(record);
+            const message = buildLedgerWaMessage(record, sub, totals);
+            const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+            openWhatsAppLink(url);
+            const now = new Date();
+            record.waSentAt = `${billingDateISO(now)} (${now.toLocaleTimeString('ar-YE',{hour:'2-digit',minute:'2-digit'})})`;
+            record.waSentCount = (Number(record.waSentCount) || 0) + 1;
+            saveDB();
+            renderWhatsAppList();
         }
 
         function openWaModal(subId) {
@@ -1654,10 +2209,12 @@
         let activeModalSubId = null;
 
         function markWaSent(subId, year, month) {
+            const { cycle } = getSelectedPeriod();
             const rec = getOrInitRecord(year, month, cycle, subId);
             const now = new Date();
-            const dateStr = now.toISOString().split('T')[0];
+            const dateStr = billingDateISO(now);
             const timeStr = now.toLocaleTimeString('ar-YE', { hour: '2-digit', minute: '2-digit' });
+            // يسجل البرنامج فتح رابط واتساب وتجهيز الرسالة، ولا يستطيع التحقق من ضغط المستخدم على زر الإرسال داخل واتساب.
             rec.waSentAt = `${dateStr} (${timeStr})`;
             rec.waSentCount = (Number(rec.waSentCount) || 0) + 1;
             saveDB();
@@ -1680,13 +2237,13 @@
             if (!waPhone) {
                 return alert('يرجى إدخال رقم هاتف صحيح للمشترك!');
             }
+            const url = `https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`;
+            openWhatsAppLink(url);
             if (activeModalSubId) {
                 const year = document.getElementById('globalYear').value;
                 const month = document.getElementById('globalMonth').value;
                 markWaSent(activeModalSubId, year, month);
             }
-            const url = `https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`;
-            window.open(url, '_blank');
         }
 
         function sendDirectWhatsApp(subId) {
@@ -1698,15 +2255,29 @@
             if (!waPhone) {
                 return alert(`المشترك (${sub.name}) لا يملك رقم هاتف مسجل. افتح المعاينة لإدخال الرقم.`);
             }
-            markWaSent(subId, year, month);
             const text = buildSubscriberWaMessage(sub, year, month);
             const url = `https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`;
-            window.open(url, '_blank');
+            openWhatsAppLink(url);
+            markWaSent(subId, year, month);
         }
 
         function copyAllWhatsAppMessages() {
             const { year, month, cycle } = getSelectedPeriod();
             const filterType = document.getElementById('waFilterType').value;
+            if ((document.getElementById('waBillingSource')?.value || 'LEGACY') === 'NEW_LEDGER') {
+                const rows = getSelectedLedgerWhatsAppRecords().filter(r => {
+                    const sub = db.subscribers.find(x => String(x.id) === String(r.subscriberId));
+                    const c = calculateBillingRecordTotals(r);
+                    return !!sub && (filterType !== 'UNPAID' || c.remaining > 0) && (filterType !== 'UNSENT' || !r.waSentAt) && (filterType !== 'SENT' || !!r.waSentAt);
+                });
+                if (!rows.length) return alert('لا توجد رسائل مطابقة للفلتر الحالي في سجل الفترات الجديد.');
+                const all = rows.map(r => {
+                    const sub = db.subscribers.find(x => String(x.id) === String(r.subscriberId));
+                    return `📱 رقم المشترك: ${sub.phone || 'غير مسجل'}\n${buildLedgerWaMessage(r,sub,calculateBillingRecordTotals(r))}`;
+                }).join('\n\n==============================\n\n');
+                navigator.clipboard.writeText(all).then(() => alert(`تم نسخ ${rows.length} رسالة من سجل الفترات الجديد.`)).catch(() => alert('تعذر النسخ التلقائي.'));
+                return;
+            }
 
             const list = db.subscribers.filter(sub => {
                 const rec = getOrInitRecord(year, month, cycle, sub.id);
@@ -1733,6 +2304,21 @@
         // ==========================================
         // باقي وظائف النظام
         // ==========================================
+        function renderServiceManagementTable() {
+            const tbody = document.getElementById('serviceManagementTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            db.subscribers.slice().sort((a,b) => String(a.name).localeCompare(String(b.name), 'ar')).forEach((sub, idx) => {
+                const tr = document.createElement('tr');
+                const active = sub.status === 'شغال';
+                const action = active
+                    ? `<button class="btn btn-warning" style="padding:6px 10px" onclick="stopSubscriberService(${sub.id})">إيقاف الخدمة</button>`
+                    : `<button class="btn btn-success" style="padding:6px 10px" onclick="restartSubscriberService(${sub.id})">إعادة الخدمة</button>`;
+                tr.innerHTML = `<td>${idx+1}</td><td style="font-weight:700">${sub.name}</td><td>${sub.meter || '-'}</td><td><span class="badge ${active ? 'badge-active' : 'badge-stopped'}">${sub.status || '-'}</span></td><td>${getServiceLatestReading(sub.id).toLocaleString()}</td><td>${action}</td><td><button class="btn btn-outline" style="padding:6px 10px" onclick="showSubscriberServiceHistory(${sub.id})">عرض السجل</button></td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
         function renderSubscribersTable() {
             const tbody = document.getElementById('subscribersTableBody');
             tbody.innerHTML = '';
@@ -1751,6 +2337,8 @@
                     <td>
                         <button class="btn btn-outline" style="padding:5px 8px;" onclick="editSubscriber(${sub.id})"><i class="fa-solid fa-pen"></i></button>
                         <button class="btn btn-warning" style="padding:5px 8px;" onclick="openReplaceModal(${sub.id})"><i class="fa-solid fa-rotate"></i></button>
+                        <button class="btn btn-outline" style="padding:5px 8px;" onclick="${sub.status === 'شغال' ? `stopSubscriberService(${sub.id})` : `restartSubscriberService(${sub.id})`}">${sub.status === 'شغال' ? 'إيقاف' : 'إعادة تشغيل'}</button>
+                        <button class="btn btn-outline" style="padding:5px 8px;" onclick="showSubscriberServiceHistory(${sub.id})">السجل</button>
                         <button class="btn btn-danger" style="padding:5px 8px;" onclick="deleteSubscriber(${sub.id})"><i class="fa-solid fa-trash"></i></button>
                     </td>
                 `;
@@ -1798,6 +2386,12 @@
             const meter = document.getElementById('subMeter').value.trim();
             if (!name || !meter) return alert('يرجى إدخال اسم المشترك ورقم العداد!');
 
+            const existingSubscriber = id ? db.subscribers.find(s => String(s.id) === String(id)) : null;
+            if (existingSubscriber && existingSubscriber.status !== document.getElementById('subStatus').value) {
+                alert('لتغيير حالة الخدمة استخدم زر إيقاف أو إعادة تشغيل من جدول المشتركين؛ حتى تُحفظ القراءة والتاريخ بشكل صحيح.');
+                document.getElementById('subStatus').value = existingSubscriber.status;
+                return;
+            }
             const subData = {
                 name,
                 meter,
@@ -1823,10 +2417,138 @@
         }
 
         function deleteSubscriber(id) {
-            if (!confirm('هل أنت متأكد من حذف هذا المشترك؟')) return;
-            db.subscribers = db.subscribers.filter(s => s.id !== id);
+            const hasLegacyHistory = Object.values(db.readings || {}).some(period => period && Object.prototype.hasOwnProperty.call(period, id));
+            const ledgerRecords = Object.values(normalizePeriodLedger(db.periodLedger).records)
+                .filter(record => record && String(record.subscriberId) === String(id));
+            if (hasLegacyHistory || ledgerRecords.length) {
+                alert('لا يمكن حذف هذا المشترك نهائياً لوجود فواتير أو قراءات تاريخية مرتبطة به. حفاظاً على سلامة كشف الحساب، غيّر حالة المشترك إلى موقوف بدلاً من الحذف.');
+                return;
+            }
+            if (!confirm('هذا المشترك لا يملك سجلات تاريخية. هل تريد حذفه نهائياً؟')) return;
+            db.subscribers = db.subscribers.filter(s => String(s.id) !== String(id));
             saveDB();
             refreshAllViews();
+        }
+
+        // سجل إيقاف/إعادة تشغيل مستقل لكل مشترك، مع قراءات موثقة وتواريخ فعلية.
+        function getServiceLatestReading(subscriberId) {
+            const sub = db.subscribers.find(x => String(x.id) === String(subscriberId));
+            let latest = Number(sub && sub.initialReading) || 0;
+            const replacements = (db.meterReplacements || []).filter(x => String(x.subscriberId) === String(subscriberId));
+            const meterStart = replacements.length ? replacements.slice().sort((a,b) => String(a.effectiveDate).localeCompare(String(b.effectiveDate))).pop().effectiveDate : (sub && sub.joinDate) || '0000-01-01';
+            Object.values(normalizePeriodLedger(db.periodLedger).records || {}).forEach(r => {
+                if (r && String(r.subscriberId) === String(subscriberId) && String(r.periodStart) >= meterStart && Number.isFinite(Number(r.currentReading))) latest = Math.max(latest, Number(r.currentReading));
+            });
+            Object.entries(db.readings || {}).forEach(([key, group]) => {
+                const m = /^(\d{4})-(\d{2})-C([12])$/.exec(key);
+                if (!m || !group || !group[subscriberId]) return;
+                const endDay = Number(m[3]) === 1 ? 15 : new Date(Date.UTC(Number(m[1]), Number(m[2]), 0)).getUTCDate();
+                const end = `${m[1]}-${m[2]}-${String(endDay).padStart(2,'0')}`;
+                if (end >= meterStart && group[subscriberId].currRead !== '' && group[subscriberId].currRead != null) latest = Math.max(latest, Number(group[subscriberId].currRead) || 0);
+            });
+            return latest;
+        }
+
+        // توحيد تواريخ سجل الخدمة القديمة والجديدة إلى YYYY-MM-DD.
+        // يقبل ISO وDD/MM/YYYY وD/M/YYYY وDD-MM-YYYY دون الاعتماد على إعداد لغة الهاتف.
+        function normalizeServiceDate(value) {
+            const raw = String(value == null ? '' : value).trim();
+            if (!raw) return null;
+            let y, m, d, match;
+            if ((match = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(raw))) {
+                y = Number(match[1]); m = Number(match[2]); d = Number(match[3]);
+            } else if ((match = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/.exec(raw))) {
+                d = Number(match[1]); m = Number(match[2]); y = Number(match[3]);
+            } else {
+                return null;
+            }
+            const date = new Date(Date.UTC(y, m - 1, d));
+            if (!Number.isFinite(date.getTime()) || date.getUTCFullYear() !== y || date.getUTCMonth() !== m - 1 || date.getUTCDate() !== d) return null;
+            return `${String(y).padStart(4,'0')}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        }
+
+        function serviceTodayISO() {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+        }
+
+        function stopSubscriberService(id) {
+            const sub = db.subscribers.find(x => String(x.id) === String(id));
+            if (!sub || sub.status !== 'شغال') return alert('المشترك غير نشط حالياً.');
+            const dateInput = prompt('أدخل تاريخ إيقاف الخدمة (YYYY-MM-DD أو DD/MM/YYYY):', serviceTodayISO());
+            if (dateInput === null) return;
+            const date = normalizeServiceDate(dateInput);
+            if (!date || date > serviceTodayISO()) return alert('تاريخ الإيقاف غير صحيح أو يقع في المستقبل.');
+            const readingRaw = prompt(`أدخل القراءة النهائية للعداد يوم الإيقاف. آخر قراءة مسجلة: ${getServiceLatestReading(id)}`);
+            if (readingRaw === null) return;
+            const reading = Number(readingRaw);
+            if (readingRaw.trim() === '' || !Number.isFinite(reading) || reading < getServiceLatestReading(id)) return alert('القراءة النهائية يجب أن تكون رقماً لا يقل عن آخر قراءة مسجلة.');
+            const events = (db.serviceEvents || []).filter(e => String(e.subscriberId) === String(id));
+            const openEvent = events.find(e => !e.restartDate);
+            if (openEvent) return alert('يوجد إيقاف سابق لم تتم إعادة تشغيل الخدمة بعده.');
+            if (events.some(e => normalizeServiceDate(e.stopDate) && normalizeServiceDate(e.stopDate) >= date)) return alert('تاريخ الإيقاف يجب أن يأتي بعد آخر حدث خدمة لهذا المشترك.');
+            createLocalSafetyBackup();
+            db.serviceEvents = Array.isArray(db.serviceEvents) ? db.serviceEvents : [];
+            db.serviceEvents.push({ id: `SVC-${Date.now()}-${id}`, subscriberId: id, stopDate: date, stopReading: reading, restartDate: null, restartReading: null, createdAt: new Date().toISOString() });
+            sub.status = 'موقف';
+            saveDB(); refreshAllViews();
+            alert('تم تسجيل إيقاف الخدمة والقراءة النهائية. الفترات التي تتقاطع مع تاريخ الإيقاف ستحتاج مراجعة قبل إصدار فاتورتها.');
+        }
+
+        function restartSubscriberService(id) {
+            const sub = db.subscribers.find(x => String(x.id) === String(id));
+            if (!sub || sub.status !== 'موقف') return alert('المشترك ليس موقوفاً حالياً.');
+            const event = (db.serviceEvents || []).filter(e => String(e.subscriberId) === String(id) && !e.restartDate).sort((a,b) => String(b.createdAt || b.stopDate).localeCompare(String(a.createdAt || a.stopDate)))[0];
+            if (!event) return alert('لا يوجد سجل إيقاف مفتوح. لا يمكن إعادة التشغيل دون سجل موثق.');
+            const stopDate = normalizeServiceDate(event.stopDate);
+            if (!stopDate) return alert('تاريخ الإيقاف المسجل غير مفهوم. احتفظ بالسجل واطلب مراجعة الدعم قبل إعادة الخدمة.');
+            const dateInput = prompt('أدخل تاريخ إعادة تشغيل الخدمة (YYYY-MM-DD أو DD/MM/YYYY):', serviceTodayISO());
+            if (dateInput === null) return;
+            const date = normalizeServiceDate(dateInput);
+            const today = serviceTodayISO();
+            if (!date || date > today || date < stopDate) return alert('تاريخ إعادة التشغيل يجب أن يكون صحيحاً، في تاريخ الإيقاف أو بعده، وألا يتجاوز تاريخ اليوم.');
+            const readingRaw = prompt('أدخل القراءة الافتتاحية للعداد عند إعادة التشغيل:');
+            if (readingRaw === null) return;
+            const reading = Number(readingRaw);
+            if (readingRaw.trim() === '' || !Number.isFinite(reading) || reading < Number(event.stopReading)) return alert('القراءة الافتتاحية يجب ألا تقل عن القراءة النهائية المسجلة عند الإيقاف.');
+            createLocalSafetyBackup();
+            // تطبيع صيغة تاريخ الحدث القديم فقط؛ لا تتغير القراءة أو أي فاتورة سابقة.
+            event.stopDate = stopDate;
+            event.restartDate = date;
+            event.restartReading = reading;
+            event.restartedAt = new Date().toISOString();
+            sub.initialReading = reading;
+            sub.status = 'شغال';
+            saveDB(); refreshAllViews();
+            alert('تم تسجيل إعادة التشغيل والقراءة الافتتاحية. راجع أي فترة فوترة تتقاطع مع الإيقاف قبل اعتماد فاتورتها.');
+        }
+
+        function showSubscriberServiceHistory(id) {
+            const sub = db.subscribers.find(x => String(x.id) === String(id));
+            if (!sub) return;
+            const events = (db.serviceEvents || []).filter(e => String(e.subscriberId) === String(id)).sort((a,b) => String(a.stopDate).localeCompare(String(b.stopDate)));
+            const lines = events.map(e => `إيقاف: ${e.stopDate} | القراءة النهائية: ${e.stopReading}\nإعادة التشغيل: ${e.restartDate || 'لم تُعد بعد'} | القراءة الافتتاحية: ${e.restartReading ?? '-'}`).join('\n\n');
+            alert(`سجل خدمة ${sub.name}\n\n${lines || 'لا توجد أحداث إيقاف أو إعادة تشغيل مسجلة.'}`);
+        }
+
+        function billingPeriodHasServiceBoundary(subscriberId, period) {
+            // هل يتقاطع حدث إيقاف/عودة مع الفترة؟
+            return (db.serviceEvents || []).some(e => String(e.subscriberId) === String(subscriberId) &&
+                String(e.stopDate) <= period.periodEnd && String(e.restartDate || '9999-12-31') >= period.periodStart);
+        }
+
+        function subscriberHasServiceDaysInPeriod(subscriber, period) {
+            if (!subscriber || !period) return false;
+            const events = (db.serviceEvents || []).filter(e => String(e.subscriberId) === String(subscriber.id))
+                .slice().sort((a,b) => String(a.stopDate).localeCompare(String(b.stopDate)));
+            if (!events.length) return subscriber.status === 'شغال';
+            let activeFrom = String(subscriber.joinDate || '0000-01-01');
+            for (const event of events) {
+                const stop = String(event.stopDate || '');
+                if (activeFrom && activeFrom <= period.periodEnd && stop >= period.periodStart) return true;
+                activeFrom = event.restartDate ? String(event.restartDate) : '';
+            }
+            return !!activeFrom && activeFrom <= period.periodEnd;
         }
 
         function openReplaceModal(id) {
@@ -1847,21 +2569,45 @@
         function confirmReplaceMeter() {
             const id = parseInt(document.getElementById('repSubId').value);
             const newMeter = document.getElementById('newMeterNumber').value.trim();
-            const oldFinal = parseFloat(document.getElementById('oldMeterFinalRead').value) || 0;
-            const newStart = parseFloat(document.getElementById('newMeterStartRead').value) || 0;
+            const oldFinalRaw = document.getElementById('oldMeterFinalRead').value;
+            const newStartRaw = document.getElementById('newMeterStartRead').value;
+            const oldFinal = Number(oldFinalRaw);
+            const newStart = Number(newStartRaw);
 
             if (!newMeter) return alert('أدخل رقم العداد الجديد');
             const sub = db.subscribers.find(s => s.id === id);
+            if (!sub) return alert('لم يتم العثور على المشترك');
+            if (String(newMeter) === String(sub.meter)) return alert('رقم العداد الجديد مطابق للعداد الحالي');
+            if (db.subscribers.some(s => String(s.id) !== String(id) && String(s.meter).trim() === newMeter)) return alert('رقم العداد مستخدم لدى مشترك آخر');
+            if (oldFinalRaw === '' || newStartRaw === '' || !Number.isFinite(oldFinal) || oldFinal < 0 || !Number.isFinite(newStart) || newStart < 0) return alert('أدخل قراءتي العداد القديم والجديد كأرقام صحيحة غير سالبة.');
+            const previousReplacement = (Array.isArray(db.meterReplacements) ? db.meterReplacements : [])
+                .filter(x => x && String(x.subscriberId) === String(id))
+                .sort((a,b) => String(a.effectiveDate).localeCompare(String(b.effectiveDate))).pop();
+            const currentMeterStart = previousReplacement ? previousReplacement.effectiveDate : (sub.joinDate || '0000-01-01');
+            const latestLegacy = Object.entries(db.readings || {}).flatMap(([key, period]) => {
+                const match = /^(\d{4})-(\d{2})-C([12])$/.exec(key);
+                if (!match || !period || !period[id]) return [];
+                const y=Number(match[1]), m=Number(match[2]), c=Number(match[3]);
+                const endDay=c===1?15:new Date(Date.UTC(y,m,0)).getUTCDate();
+                const endDate=`${y}-${String(m).padStart(2,'0')}-${String(endDay).padStart(2,'0')}`;
+                const startDay=c===1?1:16;
+                const startDate=`${y}-${String(m).padStart(2,'0')}-${String(startDay).padStart(2,'0')}`;
+                return [{ startDate, endDate, reading: period[id].currRead }];
+            }).filter(x => x.startDate >= currentMeterStart && x.reading !== '' && x.reading != null)
+              .reduce((m,r) => Math.max(m, Number(r.reading) || 0), 0);
+            const latestLedger = Object.values(normalizePeriodLedger(db.periodLedger).records)
+                .filter(r => r && String(r.subscriberId) === String(id) && String(r.periodStart) >= currentMeterStart)
+                .reduce((m,r) => Math.max(m, Number(r.currentReading) || 0), 0);
+            if (oldFinal < Math.max(latestLegacy, latestLedger)) return alert('القراءة النهائية للعداد القديم أقل من آخر قراءة مسجلة على العداد الحالي. راجع السجلات قبل الاستبدال.');
             const oldMeter = sub.meter;
+            createLocalSafetyBackup();
+            db.meterReplacements = Array.isArray(db.meterReplacements) ? db.meterReplacements : [];
+            db.meterReplacements.push({ subscriberId:id, oldMeter, newMeter, oldFinalReading:oldFinal, newStartReading:newStart, effectiveDate:billingDateISO(new Date()), createdAt:new Date().toISOString() });
             sub.meter = newMeter;
             sub.initialReading = newStart;
 
-            const { year, month, cycle } = getSelectedPeriod();
-            const rec = getOrInitRecord(year, month, cycle, id);
-            rec.note = `استبدال عداد (${oldMeter} -> ${newMeter}) قراءة قديمة: ${oldFinal}`;
-            rec.prevRead = newStart;
-            rec.currRead = newStart;
-
+            // لا نعدّل سجل الفترة المختارة؛ فقد يكون فاتورة قائمة أو تاريخية.
+            // سيُستخدم newStart كقراءة افتتاحية لأول فترة تبدأ بعد تاريخ الاستبدال.
             saveDB();
             closeReplaceModal();
             refreshAllViews();
@@ -1878,11 +2624,21 @@
                 const prevCalc = calcRecordTotals(prevRec);
                 const prevPaid = Number(prevRec.paid) || 0;
                 const unpaidFromPrev = prevCalc.totalDue - prevPaid;
+                const prevStartDay = prev.cycle === 1 ? 1 : 16;
+                const prevStart = `${prev.year}-${String(prev.month).padStart(2,'0')}-${String(prevStartDay).padStart(2,'0')}`;
+                const currentStartDay = cycle === 1 ? 1 : 16;
+                const currentStart = `${year}-${String(month).padStart(2,'0')}-${String(currentStartDay).padStart(2,'0')}`;
+                const replacement = (Array.isArray(db.meterReplacements) ? db.meterReplacements : [])
+                    .filter(x => x && String(x.subscriberId) === String(subId) && x.effectiveDate > prevStart && x.effectiveDate < currentStart)
+                    .sort((a,b) => String(a.effectiveDate).localeCompare(String(b.effectiveDate))).pop();
+                const previousReading = replacement
+                    ? Number(replacement.newStartReading) || 0
+                    : (prevRec.currRead !== "" ? Number(prevRec.currRead) : Number(prevRec.prevRead));
                 return {
                     hasPrevRec: true,
                     prevKey,
                     prevRec,
-                    prevRead: prevRec.currRead !== "" ? Number(prevRec.currRead) : Number(prevRec.prevRead),
+                    prevRead: previousReading,
                     prevTotalDue: prevCalc.totalDue,
                     prevPaid: prevPaid,
                     unpaidFromPrev: unpaidFromPrev
@@ -1918,9 +2674,8 @@
                     payDate: "",
                     note: ""
                 };
-            } else {
-                db.readings[key][subId].arrears = prevInfo.unpaidFromPrev;
             }
+            // السجل الموجود لا يعاد احتساب متأخراته عند العرض؛ التحديث يكون بإجراء ترحيل صريح فقط.
             return db.readings[key][subId];
         }
 
@@ -2046,6 +2801,243 @@
             alert('تم حفظ قراءات وتحصيلات الشهر بنجاح!');
         }
 
+        // ==========================================
+        // واجهة تجريبية آمنة لمحرك الفترات الجديد
+        // ==========================================
+        let pilotPeriodsCache = [];
+        let pilotSelectedPeriodId = '';
+
+        function togglePeriodPilot() {
+            const panel = document.getElementById('periodPilotPanel');
+            const opening = panel.style.display === 'none';
+            panel.style.display = opening ? 'block' : 'none';
+            if (opening) {
+                renderPilotConfigSummary();
+                const selected = getSelectedPeriod();
+                const first = `${selected.year}-${String(selected.month).padStart(2,'0')}-01`;
+                const lastDay = new Date(Date.UTC(selected.year, selected.month, 0)).getUTCDate();
+                document.getElementById('pilotStartDate').value = first;
+                document.getElementById('pilotEndDate').value = `${selected.year}-${String(selected.month).padStart(2,'0')}-${String(lastDay).padStart(2,'0')}`;
+                previewBillingPeriods();
+            }
+        }
+
+        function createLocalSafetyBackup() {
+            const snapshot = localStorage.getItem(DB_KEY);
+            if (snapshot) localStorage.setItem(`${DB_KEY}_backup_${Date.now()}`, snapshot);
+        }
+
+        function escapePilotHTML(value) {
+            return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function renderPilotConfigSummary() {
+            const cfg = normalizeBillingConfig(db.billing);
+            const host = document.getElementById('pilotConfigSummary');
+            if (!host) return;
+            const transitions = cfg.transitions.length ? cfg.transitions.map(x => `${x.effectiveDate}: ${x.mode === 'monthly' ? 'شهري' : 'نصف شهري'}`).join('، ') : 'لا توجد تغييرات مجدولة';
+            const pauses = cfg.pauses.length ? cfg.pauses.map(x => `${x.startDate} إلى ${x.endDate}${x.note ? ` (${escapePilotHTML(x.note)})` : ''}`).join('، ') : 'لا توجد فترات إيقاف';
+            host.innerHTML = `<div><b>النظام الافتراضي:</b> ${cfg.defaultMode === 'monthly' ? 'شهري' : 'نصف شهري'}</div><div><b>التغييرات:</b> ${transitions}</div><div><b>الإيقافات:</b> ${pauses}</div>`;
+            const mode = document.getElementById('pilotDefaultMode');
+            if (mode) mode.value = cfg.defaultMode;
+        }
+
+        function savePilotDefaultMode() {
+            const mode = document.getElementById('pilotDefaultMode').value;
+            if (!['monthly','cycle'].includes(mode)) return alert('اختر نظاماً صحيحاً.');
+            if (!confirm('سيُحفظ هذا كنظام افتراضي للفترات التي لا يوجد لها تغيير مجدول. لن تتغير الفواتير المنشأة سابقاً. هل تتابع؟')) return;
+            createLocalSafetyBackup();
+            db.billing = normalizeBillingConfig({ ...db.billing, defaultMode: mode });
+            saveDB(); renderPilotConfigSummary(); previewBillingPeriods();
+            document.getElementById('pilotStatus').textContent = 'تم حفظ النظام الافتراضي. الفواتير السابقة لم تتغير.';
+        }
+
+        function addPilotTransition() {
+            const effectiveDate = document.getElementById('pilotTransitionDate').value;
+            const mode = document.getElementById('pilotTransitionMode').value;
+            if (!parseBillingDate(effectiveDate)) return alert('أدخل تاريخاً صحيحاً لتغيير النظام.');
+            const existing = (db.billing.transitions || []).find(x => x.effectiveDate === effectiveDate);
+            const message = existing ? 'يوجد تغيير في هذا التاريخ؛ سيُستبدل بالنظام الذي اخترته.' : 'سيُضاف تغيير النظام من التاريخ المحدد.';
+            if (!confirm(`${message} لن تتغير السجلات المنشأة سابقاً. هل تتابع؟`)) return;
+            createLocalSafetyBackup();
+            db.billing = normalizeBillingConfig({ ...db.billing, transitions: [...(db.billing.transitions || []).filter(x => x.effectiveDate !== effectiveDate), { effectiveDate, mode }] });
+            saveDB(); renderPilotConfigSummary(); previewBillingPeriods();
+            document.getElementById('pilotStatus').textContent = 'تم حفظ تغيير النظام ابتداءً من التاريخ المحدد.';
+        }
+
+        function addPilotPause() {
+            const startDate = document.getElementById('pilotPauseStart').value;
+            const endDate = document.getElementById('pilotPauseEnd').value;
+            const note = document.getElementById('pilotPauseNote').value.trim();
+            if (!parseBillingDate(startDate) || !parseBillingDate(endDate) || endDate < startDate) return alert('تحقق من تاريخ بداية الإيقاف ونهايته.');
+            if (!confirm(`سيُعامل النطاق ${startDate} إلى ${endDate} كفترة إيقاف عامة لجميع المشتركين، ولن تُنشأ له فواتير جديدة. هل هذا مقصود؟`)) return;
+            createLocalSafetyBackup();
+            db.billing = normalizeBillingConfig({ ...db.billing, pauses: [...(db.billing.pauses || []), { startDate, endDate, note }] });
+            saveDB(); renderPilotConfigSummary(); previewBillingPeriods();
+            document.getElementById('pilotStatus').textContent = 'تم حفظ فترة الإيقاف العامة. راجع الفترات قبل تهيئة أي سجل.';
+        }
+
+        function previewBillingPeriods() {
+            const start = document.getElementById('pilotStartDate').value;
+            const end = document.getElementById('pilotEndDate').value;
+            const host = document.getElementById('pilotPeriodsList');
+            const editor = document.getElementById('pilotPeriodEditor');
+            editor.innerHTML = '';
+            try {
+                pilotPeriodsCache = buildBillingPeriods(start, end, db.billing);
+                if (!pilotPeriodsCache.length) throw new Error('لا توجد فترات في النطاق المحدد');
+                if (!pilotPeriodsCache.some(p => p.id === pilotSelectedPeriodId)) pilotSelectedPeriodId = pilotPeriodsCache[0].id;
+                host.innerHTML = '<strong>الفترات المحسوبة:</strong><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">' +
+                    pilotPeriodsCache.map(p => `<button type="button" class="btn ${p.id === pilotSelectedPeriodId ? 'btn-primary' : 'btn-outline'}" onclick="selectPilotPeriod('${p.id}')">${p.periodStart} إلى ${p.periodEnd} — ${p.billingMode === 'monthly' ? 'شهري' : 'نصف شهري'}${p.status === 'paused' ? ' (متوقف)' : ''}</button>`).join('') + '</div>';
+                document.getElementById('pilotStatus').textContent = `تم حساب ${pilotPeriodsCache.length} فترة دون إنشاء أو تعديل أي فاتورة.`;
+                renderPilotPeriodEditor();
+            } catch (error) {
+                pilotPeriodsCache = [];
+                pilotSelectedPeriodId = '';
+                host.textContent = error.message;
+                document.getElementById('pilotStatus').textContent = '';
+            }
+        }
+
+        function selectPilotPeriod(periodId) {
+            pilotSelectedPeriodId = periodId;
+            previewBillingPeriods();
+        }
+
+        function initializePilotPeriodRecords() {
+            const period = pilotPeriodsCache.find(p => p.id === pilotSelectedPeriodId);
+            if (!period) return alert('اعرض الفترات واختر فترة أولاً.');
+            if (period.status === 'paused') return alert('هذه الفترة محددة كفترة إيقاف، ولن تُنشأ لها فواتير.');
+            if (!confirm(`سيتم إنشاء سجل مستقل للفترة ${period.periodStart} إلى ${period.periodEnd} لجميع المشتركين النشطين. ستُحفظ نسخة احتياطية محلية قبل ذلك. هل تتابع؟`)) return;
+            try {
+                createLocalSafetyBackup();
+                let created = 0, existed = 0, skipped = 0;
+                const eligible = db.subscribers.filter(s => subscriberHasServiceDaysInPeriod(s, period));
+                eligible.forEach(sub => {
+                    const key = billingRecordKey(period.id, sub.id);
+                    const before = !!(db.periodLedger && db.periodLedger.records && db.periodLedger.records[key]);
+                    getOrCreateBillingRecord(period, sub);
+                    if (before) existed++; else created++;
+                });
+                skipped = db.subscribers.length - eligible.length;
+                renderPilotPeriodEditor();
+                document.getElementById('pilotStatus').textContent = `اكتملت التهيئة: ${created} سجل جديد، و${existed} سجل موجود، وتم تجاوز ${skipped} مشتركاً لا توجد لهم أيام خدمة في الفترة. تم احتساب الاستهلاك في أيام الخدمة الفعلية فقط وحفظ أحداث الإيقاف كلقطة داخل الفاتورة. النسخة الاحتياطية المحلية أُنشئت قبل العملية.`;
+            } catch (error) {
+                document.getElementById('pilotStatus').textContent = `توقفت العملية لحماية البيانات: ${error.message}`;
+                renderPilotPeriodEditor();
+            }
+        }
+
+        function renderPilotPeriodEditor() {
+            const host = document.getElementById('pilotPeriodEditor');
+            const period = pilotPeriodsCache.find(p => p.id === pilotSelectedPeriodId);
+            if (!period) { host.innerHTML = ''; return; }
+            const records = db.periodLedger && db.periodLedger.records ? db.periodLedger.records : {};
+            const rows = db.subscribers.filter(s => s.status === 'شغال' || billingPeriodHasServiceBoundary(s.id, period)).map((sub, i) => {
+                const rec = records[billingRecordKey(period.id, sub.id)];
+                if (!rec) return `<tr><td>${i+1}</td><td>${sub.name}</td><td colspan="12">لم يُهيأ السجل بعد</td></tr>`;
+                const totals = calculateBillingRecordTotals(rec);
+                const dis = rec.locked ? 'disabled' : '';
+                return `<tr>
+                    <td>${i+1}</td><td>${escapePilotHTML(rec.subscriberName)}</td><td>${escapePilotHTML(rec.meterNumber)}</td>
+                    <td>${rec.previousReading}</td>
+                    <td><input ${dis} id="pilot_read_${sub.id}" type="number" min="${rec.previousReading}" value="${rec.currentReading}" class="table-input" style="width:95px"></td>
+                    <td><input ${dis} id="pilot_fees_${sub.id}" type="number" min="0" value="${rec.otherFees}" class="table-input" style="width:80px"></td>
+                    <td>${totals.totalDue.toLocaleString()}</td>
+                    <td>${totals.paid.toLocaleString()}</td>
+                    <td>${totals.remaining.toLocaleString()}</td>
+                    <td><input ${dis} id="pilot_newpayment_${sub.id}" type="number" min="0" max="${totals.remaining}" placeholder="مبلغ التحصيل" class="table-input" style="width:105px"></td>
+                    <td><input ${dis} id="pilot_paydate_${sub.id}" type="date" value="${rec.payDate || ''}" class="table-input" style="width:130px"></td>
+                    <td><input ${dis} id="pilot_note_${sub.id}" type="text" value="${escapePilotHTML(rec.note || '')}" class="table-input" style="width:130px"></td>
+                    <td>${(rec.payments || []).length} إيصال</td>
+                    <td>${rec.locked ? 'مغلقة' : `<label><input type="checkbox" class="pilot-payment-select" data-subscriber="${sub.id}"> تحديد</label> <button class="btn btn-success" type="button" onclick="collectPilotRecord('${period.id}',${sub.id})">تحصيل</button> <button class="btn btn-outline" type="button" onclick="showPilotPaymentHistory('${period.id}',${sub.id})">السجل</button> <button class="btn btn-primary" type="button" onclick="savePilotRecord('${period.id}',${sub.id})">حفظ القراءة</button> <button class="btn btn-outline" type="button" onclick="lockPilotRecord('${period.id}',${sub.id})">إغلاق</button>`}</td>
+                </tr>`;
+            }).join('');
+            host.innerHTML = `<h4 style="margin:14px 0 8px">سجلات الفترة المحددة: ${period.periodStart} — ${period.periodEnd}</h4>
+                <p style="font-size:.82rem;color:#475569">عند وجود إيقاف أو إعادة تشغيل داخل الفترة، تُحسب وحدات الاستهلاك من قراءات الإيقاف وإعادة التشغيل المسجلة، ولا تُحتسب أيام التوقف. أدخل القراءة الحالية عند نهاية الفترة إذا كانت الخدمة قد عادت.</p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:10px 0;padding:10px;background:#f0fdfa;border-radius:8px;">
+                    <label><input type="checkbox" id="pilotSelectAllForPayment" onchange="togglePilotPaymentSelection(this.checked)"> تحديد كل الفواتير المفتوحة</label>
+                    <label>تاريخ التحصيل الجماعي<br><input id="pilotBulkPayDate" type="date" class="table-input" value="${billingDateISO(new Date())}"></label>
+                    <button class="btn btn-success" type="button" onclick="collectSelectedPilotRecords('${period.id}')">تحصيل المحدد بالمبالغ المدخلة</button>
+                    <small>أدخل مبلغ التحصيل لكل مشترك في خانة «تحصيل جديد»، ثم حدد المشتركين.</small>
+                </div>
+                <div class="table-responsive"><table class="data-table"><thead><tr><th>م</th><th>المشترك</th><th>العداد</th><th>القراءة السابقة</th><th>القراءة الجديدة</th><th>رسوم أخرى</th><th>الإجمالي</th><th>المسدد</th><th>المتبقي</th><th>تحصيل جديد</th><th>تاريخ التحصيل</th><th>ملاحظات</th><th>الإيصالات</th><th>الإجراء</th></tr></thead><tbody>${rows || '<tr><td colspan="14">لا يوجد مشتركون نشطون.</td></tr>'}</tbody></table></div>`;
+        }
+
+        function collectPilotRecord(periodId, subscriberId) {
+            try {
+                const amount = document.getElementById(`pilot_newpayment_${subscriberId}`).value;
+                const date = document.getElementById(`pilot_paydate_${subscriberId}`).value;
+                const note = document.getElementById(`pilot_note_${subscriberId}`).value;
+                createLocalSafetyBackup();
+                const result = registerBillingPayment(periodId, subscriberId, amount, date, note);
+                renderPilotPeriodEditor();
+                document.getElementById('pilotStatus').textContent = `تم تسجيل إيصال بقيمة ${result.payment.amount.toLocaleString()} ريال. المتبقي ${result.totals.remaining.toLocaleString()} ريال.`;
+            } catch (error) { alert(`تعذر تسجيل التحصيل: ${error.message}`); }
+        }
+
+        function togglePilotPaymentSelection(checked) {
+            document.querySelectorAll('.pilot-payment-select').forEach(el => { el.checked = !!checked; });
+        }
+
+        function collectSelectedPilotRecords(periodId) {
+            const selected = Array.from(document.querySelectorAll('.pilot-payment-select:checked'));
+            if (!selected.length) return alert('حدد مشتركاً واحداً على الأقل.');
+            const date = document.getElementById('pilotBulkPayDate').value;
+            if (!parseBillingDate(date)) return alert('أدخل تاريخاً صحيحاً للتحصيل الجماعي.');
+            const prepared = selected.map(el => {
+                const subscriberId = el.dataset.subscriber;
+                const amount = Number(document.getElementById(`pilot_newpayment_${subscriberId}`).value);
+                return { subscriberId, amount };
+            });
+            if (prepared.some(x => !Number.isFinite(x.amount) || x.amount <= 0)) return alert('أدخل مبلغاً صحيحاً وأكبر من صفر لكل مشترك محدد.');
+            if (!confirm(`سيتم تسجيل ${prepared.length} إيصال/إيصالات منفصلة بتاريخ ${date}. هل تتابع؟`)) return;
+            createLocalSafetyBackup();
+            const results = [], failures = [];
+            prepared.forEach(item => {
+                try { results.push(registerBillingPayment(periodId, item.subscriberId, item.amount, date, 'تحصيل جماعي'));
+                } catch (error) { failures.push(`${item.subscriberId}: ${error.message}`); }
+            });
+            renderPilotPeriodEditor();
+            document.getElementById('pilotStatus').textContent = `تم تسجيل ${results.length} إيصال، وتعذر تسجيل ${failures.length}. ${failures.join(' | ')}`;
+        }
+
+        function showPilotPaymentHistory(periodId, subscriberId) {
+            const history = getBillingPaymentHistory(periodId, subscriberId);
+            if (!history.length) return alert('لا توجد إيصالات تفصيلية مسجلة لهذا السجل. قد يكون المبلغ المسدد رصيداً سابقاً محفوظاً قبل تفعيل سجل الإيصالات.');
+            alert('سجل الإيصالات:\n' + history.map((p,i) => `${i+1}) ${p.date} — ${Number(p.amount).toLocaleString()} ريال${p.note ? ' — '+p.note : ''}`).join('\n'));
+        }
+
+        function savePilotRecord(periodId, subscriberId) {
+            try {
+                const key = billingRecordKey(periodId, subscriberId);
+                const rec = db.periodLedger.records[key];
+                if (!rec || rec.locked) throw new Error('السجل غير موجود أو مغلق');
+                const current = Number(document.getElementById(`pilot_read_${subscriberId}`).value);
+                const fees = Number(document.getElementById(`pilot_fees_${subscriberId}`).value);
+                const payDate = document.getElementById(`pilot_paydate_${subscriberId}`).value;
+                const note = document.getElementById(`pilot_note_${subscriberId}`).value;
+                if (payDate && !parseBillingDate(payDate)) throw new Error('تاريخ السداد غير صحيح');
+                if (![current, fees].every(Number.isFinite) || current < Number(rec.previousReading) || fees < 0) throw new Error('تحقق من القراءة والرسوم');
+                updateBillingRecord(periodId, subscriberId, 'currentReading', current);
+                updateBillingRecord(periodId, subscriberId, 'otherFees', fees);
+                updateBillingRecord(periodId, subscriberId, 'note', note);
+                renderPilotPeriodEditor();
+                document.getElementById('pilotStatus').textContent = 'تم حفظ سجل المشترك في سجل الفترات الجديد فقط.';
+            } catch (error) {
+                alert(`لم يتم حفظ السجل: ${error.message}`);
+            }
+        }
+
+        function lockPilotRecord(periodId, subscriberId) {
+            if (!confirm('سيُغلق سجل هذه الفترة لهذا المشترك، ولن يمكن تعديله بعد ذلك. تأكد من صحة القراءة والتحصيل. هل تريد الإغلاق؟')) return;
+            try {
+                lockBillingRecord(periodId, subscriberId);
+                renderPilotPeriodEditor();
+                document.getElementById('pilotStatus').textContent = 'تم إغلاق سجل الفترة وحمايته من التعديل.';
+            } catch (error) { alert(`تعذر إغلاق السجل: ${error.message}`); }
+        }
+
         function syncReportModeWithSelectedCycle() {
             const modeSel = document.getElementById('reportViewMode');
             if (!modeSel) return;
@@ -2069,6 +3061,25 @@
             tbody.innerHTML = '';
 
             let sumPaid = 0, sumUnits = 0, sumConsVal = 0, sumArrears = 0, sumTotal = 0;
+
+            if (mode === 'NEW_LEDGER') {
+                const monthStart = `${year}-${String(month).padStart(2,'0')}-01`;
+                const monthEnd = `${year}-${String(month).padStart(2,'0')}-${String(new Date(Date.UTC(year,month,0)).getUTCDate()).padStart(2,'0')}`;
+                const ledgerRows = Object.values(normalizePeriodLedger(db.periodLedger).records)
+                    .filter(r => r && r.periodStart <= monthEnd && r.periodEnd >= monthStart)
+                    .sort((a,b) => String(a.periodStart).localeCompare(String(b.periodStart)) || String(a.subscriberName).localeCompare(String(b.subscriberName),'ar'));
+                document.getElementById('repCycleName').innerText = 'سجلات النظام الجديد المتقاطعة مع الشهر المحدد';
+                ledgerRows.forEach((rec, idx) => {
+                    const c = calculateBillingRecordTotals(rec);
+                    const sub = db.subscribers.find(x => String(x.id) === String(rec.subscriberId));
+                    sumPaid += c.paid; sumUnits += c.units; sumConsVal += c.consumption; sumArrears += c.arrears; sumTotal += c.totalDue;
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `<td><strong>${c.paid.toLocaleString()}</strong></td><td>${idx+1}</td><td style="text-align:right;font-weight:700">${escapePilotHTML(rec.subscriberName)}</td><td>${escapePilotHTML(rec.meterNumber)}</td><td>${rec.previousReading}</td><td>${rec.currentReading}</td><td>${c.units}</td><td>${c.unitPrice}</td><td>${c.consumption.toLocaleString()}</td><td>${c.arrears.toLocaleString()}</td><td><strong>${c.totalDue.toLocaleString()}</strong></td><td>${escapePilotHTML(rec.payDate||`${rec.periodStart} – ${rec.periodEnd}`)}</td><td>${escapePilotHTML(sub ? (sub.address||'بير الغدير') : '-')}</td><td>${escapePilotHTML(sub ? sub.status : 'سجل تاريخي')}</td>`;
+                    tbody.appendChild(tr);
+                });
+                tfoot.innerHTML = `<tr><td>${sumPaid.toLocaleString()}</td><td colspan="5">إجماليات سجلات الفترات الجديدة للشهر المحدد</td><td>${sumUnits.toLocaleString()}</td><td>-</td><td>${sumConsVal.toLocaleString()}</td><td>${sumArrears.toLocaleString()}</td><td>${sumTotal.toLocaleString()}</td><td colspan="3">المتبقي: ${Math.max(0,sumTotal-sumPaid).toLocaleString()} ريال</td></tr>`;
+                return;
+            }
 
             if (mode === 'MONTHLY_COMBINED') {
                 document.getElementById('repCycleName').innerText = `كشف شهري شامل (يجمع الدورة 1 + الدورة 2)`;
@@ -2185,6 +3196,8 @@
         function exportMonthlyExcel() {
             const { year, month, cycle } = getSelectedPeriod();
             const table = document.getElementById('officialReportTable');
+            if (typeof XLSX === 'undefined' || !XLSX.utils || typeof XLSX.utils.table_to_book !== 'function' || typeof XLSX.writeFile !== 'function') return alert('مكتبة Excel غير متاحة حالياً. اتصل بالإنترنت وافتح البرنامج ثم أعد المحاولة.');
+            if (!table) return alert('تعذر العثور على جدول التقرير المطلوب تصديره.');
             const wb = XLSX.utils.table_to_book(table, { sheet: `${monthNames[month]}_${year}` });
             XLSX.writeFile(wb, `كشف_تحصيل_المياه_${monthNames[month]}_${year}.xlsx`);
         }
@@ -2359,38 +3372,36 @@
             const filterVal = document.getElementById('invoiceFilterSub').value;
             const singleFit = document.getElementById('singleInvoiceFitMode') ? document.getElementById('singleInvoiceFitMode').checked : false;
             const container = document.getElementById('invoicesRenderArea');
+            const ledgerSelect = document.getElementById('ledgerInvoicePeriod');
+            const ledgerPeriods = populateLedgerInvoicePeriodOptions();
+            if (ledgerSelect) ledgerSelect.style.display = billingMode === 'NEW_LEDGER' ? 'inline-block' : 'none';
             container.innerHTML = '';
-
             let targetSubs = db.subscribers.map((sub, idx) => ({ sub, idx }));
-            if (filterVal !== 'ALL') {
-                targetSubs = targetSubs.filter(item => item.sub.id == filterVal);
-            }
-
-            if (singleFit && targetSubs.length === 1) {
-                const pageDiv = document.createElement('div');
-                pageDiv.className = 'a4-portrait-sheet';
-                pageDiv.style.justifyContent = 'flex-start';
-                pageDiv.innerHTML = buildSingleInvoiceHTML(targetSubs[0].sub, targetSubs[0].idx, year, month, cycle, billingMode);
-                container.appendChild(pageDiv);
+            if (filterVal !== 'ALL') targetSubs = targetSubs.filter(item => item.sub.id == filterVal);
+            if (billingMode === 'NEW_LEDGER') {
+                const periodId = ledgerSelect && ledgerSelect.value;
+                if (!periodId) { container.innerHTML = '<p style="padding:20px;text-align:center">لا توجد فترات محفوظة في سجل النظام الجديد بعد.</p>'; return; }
+                targetSubs = targetSubs.filter(item => db.periodLedger.records[billingRecordKey(periodId,item.sub.id)]);
+                const renderPage = chunk => {
+                    const pageDiv = document.createElement('div'); pageDiv.className='a4-portrait-sheet';
+                    chunk.forEach((item,i) => { pageDiv.innerHTML += buildPeriodLedgerInvoiceHTML(item.sub,item.idx,periodId); if(i<chunk.length-1) pageDiv.innerHTML += '<div class="cut-line"></div>'; });
+                    for(let empty=chunk.length;empty<3;empty++) pageDiv.innerHTML += '<div style="height:92mm"></div>';
+                    container.appendChild(pageDiv);
+                };
+                if (singleFit && targetSubs.length===1) { const pageDiv=document.createElement('div');pageDiv.className='a4-portrait-sheet';pageDiv.style.justifyContent='flex-start';pageDiv.innerHTML=buildPeriodLedgerInvoiceHTML(targetSubs[0].sub,targetSubs[0].idx,periodId);container.appendChild(pageDiv); }
+                else for(let i=0;i<targetSubs.length;i+=3) renderPage(targetSubs.slice(i,i+3));
+                if (!targetSubs.length) container.innerHTML='<p style="padding:20px;text-align:center">لا توجد فواتير محفوظة للمشتركين المحددين في هذه الفترة.</p>';
                 return;
             }
-
+            if (singleFit && targetSubs.length === 1) {
+                const pageDiv = document.createElement('div'); pageDiv.className = 'a4-portrait-sheet'; pageDiv.style.justifyContent = 'flex-start';
+                pageDiv.innerHTML = buildSingleInvoiceHTML(targetSubs[0].sub, targetSubs[0].idx, year, month, cycle, billingMode); container.appendChild(pageDiv); return;
+            }
             for (let i = 0; i < targetSubs.length; i += 3) {
-                const pageDiv = document.createElement('div');
-                pageDiv.className = 'a4-portrait-sheet';
-
+                const pageDiv = document.createElement('div'); pageDiv.className = 'a4-portrait-sheet';
                 const chunk = targetSubs.slice(i, i + 3);
-                chunk.forEach((item, cIdx) => {
-                    pageDiv.innerHTML += buildSingleInvoiceHTML(item.sub, item.idx, year, month, cycle, billingMode);
-                    if (cIdx < chunk.length - 1) {
-                        pageDiv.innerHTML += `<div class="cut-line"></div>`;
-                    }
-                });
-
-                for (let empty = chunk.length; empty < 3; empty++) {
-                    pageDiv.innerHTML += `<div style="height: 92mm;"></div>`;
-                }
-
+                chunk.forEach((item, cIdx) => { pageDiv.innerHTML += buildSingleInvoiceHTML(item.sub, item.idx, year, month, cycle, billingMode); if (cIdx < chunk.length - 1) pageDiv.innerHTML += `<div class="cut-line"></div>`; });
+                for (let empty = chunk.length; empty < 3; empty++) pageDiv.innerHTML += `<div style="height: 92mm;"></div>`;
                 container.appendChild(pageDiv);
             }
         }
@@ -2408,56 +3419,79 @@
 
             document.getElementById('stmtSubInfo').innerText = `المشترك: ${sub.name} | العنوان: ${sub.address || 'بير الغدير'}`;
             document.getElementById('stmtMeterInfo').innerHTML = `رقم العداد: ${sub.meter}<br>الحالة: ${sub.status} | ت: ${sub.phone || '-'}`;
-
             const tbody = document.getElementById('statementTableBody');
             tbody.innerHTML = '';
-
-            const sortedKeys = Object.keys(db.readings).sort();
-            let totalUnits = 0, totalBilled = 0, totalPaid = 0, finalBalance = sub.openingBalance || 0;
-
-            sortedKeys.forEach(key => {
-                if (db.readings[key][subId]) {
-                    const parts = key.split('-');
-                    const y = parts[0];
-                    const m = parts[1];
-                    const cPart = parts[2] ? ` - ${cycleNames[parseInt(parts[2].replace('C',''))] || parts[2]}` : '';
-                    const rec = db.readings[key][subId];
-                    const calc = calcRecordTotals(rec);
-
-                    totalUnits += calc.units;
-                    totalBilled += calc.consumptionVal + calc.other;
-                    totalPaid += calc.paid;
-                    finalBalance = calc.remaining;
-
-                    const tr = document.createElement('tr');
-                    tr.innerHTML = `
-                        <td><strong>${monthNames[parseInt(m)]} ${y}${cPart}</strong></td>
-                        <td>${rec.prevRead}</td>
-                        <td>${rec.currRead}</td>
-                        <td>${calc.units}</td>
-                        <td>${calc.price}</td>
-                        <td>${calc.consumptionVal.toLocaleString()}</td>
-                        <td>${calc.other.toLocaleString()}</td>
-                        <td>${calc.arrears.toLocaleString()}</td>
-                        <td><strong>${calc.totalDue.toLocaleString()}</strong></td>
-                        <td style="color:var(--success); font-weight:700;">${calc.paid.toLocaleString()}</td>
-                        <td style="color:var(--danger); font-weight:800;">${calc.remaining.toLocaleString()}</td>
-                        <td>${rec.payDate || '-'}</td>
-                    `;
-                    tbody.appendChild(tr);
-                }
+            const entries = [];
+            Object.keys(db.readings || {}).forEach(key => {
+                const rec = db.readings[key] && db.readings[key][subId];
+                if (!rec) return;
+                const parts = key.split('-');
+                const y = Number(parts[0]), m = Number(parts[1]);
+                const cycle = parts[2] ? Number(parts[2].replace('C','')) : 0;
+                const endDay = cycle === 1 ? 15 : (cycle === 2 ? new Date(Date.UTC(y,m,0)).getUTCDate() : 1);
+                const endDate = `${y}-${String(m).padStart(2,'0')}-${String(endDay).padStart(2,'0')}`;
+                entries.push({ startDate:`${y}-${String(m).padStart(2,'0')}-01`, endDate, kind:'legacy', key, rec, label:`${monthNames[m]} ${y}${cycle ? ' - ' + (cycleNames[cycle] || '') : ''}` });
             });
-
+            Object.values(normalizePeriodLedger(db.periodLedger).records).forEach(rec => {
+                if (!rec || String(rec.subscriberId) !== String(subId)) return;
+                entries.push({ startDate:rec.periodStart, endDate:rec.periodEnd, kind:'ledger', rec, label:`${rec.periodStart} إلى ${rec.periodEnd} (${rec.billingMode === 'monthly' ? 'شهري' : 'نصف شهري'})` });
+            });
+            entries.sort((a,b) => a.startDate.localeCompare(b.startDate) || a.endDate.localeCompare(b.endDate));
+            let totalUnits = 0, totalBilled = 0, totalPaid = 0;
+            let finalBalance = Number(sub.openingBalance) || 0;
+            entries.forEach(entry => {
+                const rec = entry.rec;
+                let prev, curr, units, price, consumption, other, arrears, due, paid, remaining, payDate;
+                if (entry.kind === 'ledger') {
+                    const c = calculateBillingRecordTotals(rec);
+                    prev=Number(rec.previousReading)||0; curr=Number(rec.currentReading)||0; units=c.units; price=c.unitPrice;
+                    consumption=c.consumption; other=c.fees; arrears=c.arrears; due=c.totalDue; paid=c.paid; remaining=c.remaining; payDate=rec.payDate||'-';
+                } else {
+                    const c = calcRecordTotals(rec);
+                    prev=rec.prevRead; curr=rec.currRead; units=c.units; price=c.price; consumption=c.consumptionVal; other=c.other; arrears=c.arrears; due=c.totalDue; paid=c.paid; remaining=c.remaining; payDate=rec.payDate||'-';
+                }
+                totalUnits += units; totalBilled += consumption + other; totalPaid += paid; finalBalance = remaining;
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td><strong>${escapePilotHTML(entry.label)}</strong></td><td>${prev}</td><td>${curr}</td><td>${units}</td><td>${price}</td><td>${consumption.toLocaleString()}</td><td>${other.toLocaleString()}</td><td>${arrears.toLocaleString()}</td><td><strong>${due.toLocaleString()}</strong></td><td style="color:var(--success);font-weight:700">${paid.toLocaleString()}</td><td style="color:var(--danger);font-weight:800">${remaining.toLocaleString()}</td><td>${escapePilotHTML(payDate)}</td>`;
+                tbody.appendChild(tr);
+            });
             document.getElementById('stmtTotalUnits').innerText = totalUnits.toLocaleString();
-            document.getElementById('stmtTotalBilled').innerText = (totalBilled + (sub.openingBalance || 0)).toLocaleString();
+            document.getElementById('stmtTotalBilled').innerText = (totalBilled + (Number(sub.openingBalance)||0)).toLocaleString();
             document.getElementById('stmtTotalPaid').innerText = totalPaid.toLocaleString();
             document.getElementById('stmtFinalBalance').innerText = finalBalance.toLocaleString();
+        }
+
+        function populateLedgerInvoicePeriodOptions() {
+            const select = document.getElementById('ledgerInvoicePeriod');
+            if (!select) return [];
+            const records = Object.values(normalizePeriodLedger(db.periodLedger).records);
+            const byId = new Map();
+            records.forEach(r => { if (r && r.periodId) byId.set(r.periodId, r); });
+            const periods = Array.from(byId.values()).sort((a,b) => String(b.periodStart).localeCompare(String(a.periodStart)));
+            const previous = select.value;
+            select.innerHTML = periods.map(r => `<option value="${escapePilotHTML(r.periodId)}">${escapePilotHTML(r.periodStart)} إلى ${escapePilotHTML(r.periodEnd)} — ${r.billingMode === 'monthly' ? 'شهري' : 'نصف شهري'}</option>`).join('');
+            if (periods.some(r => r.periodId === previous)) select.value = previous;
+            return periods;
+        }
+
+        function buildPeriodLedgerInvoiceHTML(sub, idx, periodId) {
+            const rec = db.periodLedger.records[billingRecordKey(periodId, sub.id)];
+            if (!rec) return '';
+            const c = calculateBillingRecordTotals(rec);
+            const s = { ...defaultProjectHeader, ...db.settings };
+            const logoHtml = db.settings.logo ? `<img src="${escapePilotHTML(db.settings.logo)}" class="inv-logo-img">` : '';
+            const header = [s.countryLine,s.projectName,s.ownerLine,s.headerPhone].filter(Boolean).map(escapePilotHTML).join('<br>');
+            const title = `فاتورة مياه ${rec.billingMode === 'monthly' ? 'شهرية' : 'نصف شهرية'} — ${rec.periodStart} إلى ${rec.periodEnd}`;
+            const payDate = rec.payDate || '....................';
+            return `<div class="invoice-box"><div class="inv-header"><div class="inv-right-text">${header}</div><div class="inv-center-box">${logoHtml}<div class="inv-title-badge">${title}</div></div><div><table class="inv-meta-table"><tr><th>مسلسل</th><th>رقم العداد</th><th>التاريخ</th></tr><tr><td><strong>${idx+1}</strong></td><td><strong>${escapePilotHTML(rec.meterNumber)}</strong></td><td>${escapePilotHTML(payDate)}</td></tr><tr><th>الحارة</th><th>رقم التلفون</th><th>الحالة</th></tr><tr><td>${escapePilotHTML(sub.address||'بير الغدير')}</td><td>${escapePilotHTML(sub.phone||'-')}</td><td>${escapePilotHTML(sub.status||'-')}</td></tr></table></div></div><div class="inv-sub-row"><div class="inv-sub-box"><span>اسم المشترك:</span><span style="font-size:12px">${escapePilotHTML(rec.subscriberName)}</span></div><div class="inv-note-box">ملاحظة: ${escapePilotHTML(rec.note||'')}</div></div><table class="inv-calc-table"><thead><tr><th colspan="2">قراءة العداد</th><th rowspan="2">الوحدات</th><th rowspan="2">سعر الوحدة</th><th rowspan="2">قيمة الاستهلاك</th><th rowspan="2">أخرى</th><th rowspan="2">المتأخرات</th><th rowspan="2">الإجمالي</th></tr><tr><th>السابقة</th><th>الجديدة</th></tr></thead><tbody><tr><td>${rec.previousReading}</td><td>${rec.currentReading}</td><td>${c.units}</td><td>${c.unitPrice}</td><td>${c.consumption.toLocaleString()}</td><td>${c.fees.toLocaleString()}</td><td>${c.arrears.toLocaleString()}</td><td style="background:#f1f5f9;font-size:11.5px">${c.totalDue.toLocaleString()}</td></tr></tbody></table><div class="inv-paid-row"><div class="inv-paid-box">المبلغ المتحصل: <strong>${c.paid.toLocaleString()} ريال</strong></div><div class="inv-paid-box" style="background:white">المتبقي بعد السداد: <strong>${c.remaining.toLocaleString()} ريال</strong></div></div><div class="inv-footer"><div class="inv-warning">${escapePilotHTML(db.settings.invoiceWarning||'')}</div><div class="inv-signatures"><span>اسم المحصل: ${escapePilotHTML(db.settings.collectorName||'....................')}</span><span>التوقيع: ....................</span><span>الختم: ....................</span></div></div></div>`;
         }
 
         function exportStatementExcel() {
             const subId = parseInt(document.getElementById('statementSubSelect').value);
             const sub = db.subscribers.find(s => s.id === subId);
             const table = document.getElementById('statementTable');
+            if (typeof XLSX === 'undefined' || !XLSX.utils || typeof XLSX.utils.table_to_book !== 'function' || typeof XLSX.writeFile !== 'function') return alert('مكتبة Excel غير متاحة حالياً. اتصل بالإنترنت وافتح البرنامج ثم أعد المحاولة.');
+            if (!table) return alert('تعذر العثور على كشف حساب المشترك.');
             const wb = XLSX.utils.table_to_book(table, { sheet: "كشف_حساب" });
             XLSX.writeFile(wb, `كشف_حساب_${sub ? sub.name : 'مشترك'}.xlsx`);
         }
@@ -2506,7 +3540,9 @@
                 'H1': `كشف الحساب النصف سنوي (النصف الأول: يناير - يونيو ${year}م | دورات 1 - 12)`,
                 'H2': `كشف الحساب النصف سنوي (النصف الثاني: يوليو - ديسمبر ${year}م | دورات 13 - 24)`,
                 'FINAL_YEAR': `كشف الحساب الختامي السنوي لعام ${year}م (جميع الدورات 1 - 24)`,
-                'FINAL_ALL': `كشف الحساب الختامي التراكمي العام للمشروع (من بداية السجلات حتى الآن)`
+                'FINAL_ALL': `كشف الحساب الختامي التراكمي العام للمشروع (من بداية السجلات حتى الآن)`,
+                'NEW_LEDGER_YEAR': `كشف سجل الفترات الجديد للسنة ${year}م`,
+                'NEW_LEDGER_ALL': `كشف سجل الفترات الجديد التراكمي العام`
             };
             const bannerEl = document.getElementById('pfReportBanner');
             if (bannerEl) bannerEl.innerText = bannerMap[mode] || bannerMap['H1'];
@@ -2520,7 +3556,19 @@
             db.subscribers.filter(matchesSearch).forEach((sub, idx) => {
                 let sUnits = 0, sCons = 0, sOther = 0, sArrears = 0, sTotal = 0, sPaid = 0, sRem = 0;
                 let firstPeriodArrearsSet = false;
+                let latestLedgerRemaining = null;
 
+                if (mode === 'NEW_LEDGER_YEAR' || mode === 'NEW_LEDGER_ALL') {
+                    const ledgerRecords = Object.values(normalizePeriodLedger(db.periodLedger).records)
+                        .filter(r => r && String(r.subscriberId) === String(sub.id) && (mode === 'NEW_LEDGER_ALL' || String(r.periodStart).slice(0,4) === String(year)))
+                        .sort((a,b) => String(a.periodEnd).localeCompare(String(b.periodEnd)));
+                    ledgerRecords.forEach(rec => {
+                        const c = calculateBillingRecordTotals(rec);
+                        sUnits += c.units; sCons += c.consumption; sOther += c.fees; sPaid += c.paid;
+                        if (!firstPeriodArrearsSet) { sArrears = c.arrears; firstPeriodArrearsSet = true; }
+                        latestLedgerRemaining = c.remaining;
+                    });
+                } else {
                 periodKeys.forEach(k => {
                     const rec = db.readings[k] && db.readings[k][sub.id];
                     if (rec) {
@@ -2535,9 +3583,11 @@
                         sPaid += c.paid;
                     }
                 });
+                }
 
                 sTotal = sCons + sOther + sArrears;
-                sRem = sTotal - sPaid;
+                sRem = (mode === 'NEW_LEDGER_YEAR' || mode === 'NEW_LEDGER_ALL') && latestLedgerRemaining !== null
+                    ? latestLedgerRemaining : sTotal - sPaid;
 
                 gUnits += sUnits;
                 gCons += sCons;
@@ -2593,6 +3643,8 @@
             const table = document.getElementById('projectFinancialsTable');
             const modeEl = document.getElementById('projFinMode');
             const mode = modeEl ? modeEl.value : 'H1';
+            if (typeof XLSX === 'undefined' || !XLSX.utils || typeof XLSX.utils.table_to_book !== 'function' || typeof XLSX.writeFile !== 'function') return alert('مكتبة Excel غير متاحة حالياً. اتصل بالإنترنت وافتح البرنامج ثم أعد المحاولة.');
+            if (!table) return alert('تعذر العثور على جدول الحساب المالي للمشروع.');
             const wb = XLSX.utils.table_to_book(table, { sheet: "حساب_المشروع" });
             XLSX.writeFile(wb, `كشف_حساب_المشروع_${mode}.xlsx`);
         }
@@ -2616,6 +3668,14 @@
             document.getElementById('statTotalDue').innerText = totalDue.toLocaleString();
             document.getElementById('statTotalPaid').innerText = totalPaid.toLocaleString();
             document.getElementById('statTotalArrears').innerText = totalArrears.toLocaleString();
+            const ledgerRows = Object.values(normalizePeriodLedger(db.periodLedger).records);
+            let ledgerDue = 0, ledgerPaid = 0, ledgerRemaining = 0;
+            ledgerRows.forEach(record => { const c = calculateBillingRecordTotals(record); ledgerDue += c.totalDue; ledgerPaid += c.paid; ledgerRemaining += c.remaining; });
+            const setStat = (id, value) => { const el = document.getElementById(id); if (el) el.innerText = Number(value || 0).toLocaleString(); };
+            setStat('statLedgerCount', ledgerRows.length);
+            setStat('statLedgerDue', ledgerDue);
+            setStat('statLedgerPaid', ledgerPaid);
+            setStat('statLedgerRemaining', ledgerRemaining);
         }
 
 

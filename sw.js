@@ -1,4 +1,4 @@
-const CACHE_NAME = "albadawi-water-v5";
+const CACHE_NAME = "albadawi-water-v23-service-date-normalization";
 const CORE_ASSETS = [
   "./",
   "./index.html",
