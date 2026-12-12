@@ -1118,7 +1118,7 @@
                 <div class="card-header no-print" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between">
                     <h3><i class="fa-solid fa-clipboard-list"></i> كشف تسجيل قراءات العدادات الميداني</h3>
                     <div style="display:flex;gap:8px;flex-wrap:wrap">
-                        <button class="btn btn-outline" onclick="renderReadingSheet()"><i class="fa-solid fa-rotate"></i> تحديث الكشف</button>
+                        <button id="refreshReadingSheetBtn" type="button" class="btn btn-outline" onclick="window.handleRefreshReadingSheet()"><i class="fa-solid fa-rotate"></i> تحديث الكشف</button>
                         <button class="btn btn-primary" onclick="printReadingSheet()"><i class="fa-solid fa-print"></i> طباعة / حفظ PDF</button>
                     </div>
                 </div>
@@ -4022,6 +4022,28 @@
             };
             reader.readAsText(file);
         }
+
+        // ربط زر تحديث كشف القراءات صراحةً على window لضمان عمله مع onclick في Android Chrome وPWA.
+        window.renderReadingSheet = renderReadingSheet;
+        window.handleRefreshReadingSheet = function() {
+            const btn = document.getElementById('refreshReadingSheetBtn');
+            if (btn) { btn.disabled = true; btn.style.opacity = '0.65'; }
+            try {
+                renderReadingSheet();
+                if (btn) btn.innerHTML = '<i class="fa-solid fa-check"></i> تم تحديث الكشف';
+            } catch (err) {
+                console.error('Reading sheet refresh failed:', err);
+                alert('تعذر تحديث الكشف. تحقق من بيانات المشتركين ثم أعد المحاولة.');
+            } finally {
+                if (btn) {
+                    setTimeout(() => {
+                        btn.disabled = false;
+                        btn.style.opacity = '';
+                        btn.innerHTML = '<i class="fa-solid fa-rotate"></i> تحديث الكشف';
+                    }, 900);
+                }
+            }
+        };
 
         window.onload = function() {
             loadDB();
