@@ -1004,8 +1004,11 @@
                             <option value="UNPAID">المشتركون الذين عليهم متبقي / مستحقات فقط</option>
                         </select>
                         <button class="btn btn-outline" onclick="copyAllWhatsAppMessages()"><i class="fa-regular fa-copy"></i> نسخ جميع الرسائل</button>
-                        <button class="btn btn-whatsapp" onclick="startWhatsAppQueue()"><i class="fa-brands fa-whatsapp"></i> بدء الإرسال الجماعي</button>
                     </div>
+                </div>
+                <div class="no-print" style="display:block!important;visibility:visible!important;margin:12px 0;padding:10px;border:2px solid #25d366;border-radius:12px;background:#f0fdf4;text-align:center;">
+                    <button id="waBulkStartBtn" type="button" class="btn btn-whatsapp" style="display:inline-flex!important;visibility:visible!important;min-height:48px;padding:12px 22px;font-size:16px;font-weight:800;" onclick="startWhatsAppQueue()"><i class="fa-brands fa-whatsapp"></i> بدء الإرسال الجماعي</button>
+                    <div style="font-size:12px;color:#166534;margin-top:6px">إرسال الرسائل بالتتابع، مع تأكيدك بعد كل رسالة.</div>
                 </div>
                 <div id="waQueuePanel" style="display:none;margin:12px 0;padding:14px;border:1px solid #b7e4c7;border-radius:10px;background:#f0fdf4;">
                     <div id="waQueueStatus" style="font-weight:800;margin-bottom:10px;">جاهز للإرسال</div>
@@ -2333,7 +2336,7 @@
                     items.push({ name: sub.name, url: `https://wa.me/${phone}?text=${encodeURIComponent(message)}`, confirm: () => markWaSent(sub.id, year, month) });
                 });
             }
-            if (!items.length) return alert('لا توجد مشتركين لديهم أرقام واتساب صحيحة وتنطبق عليهم التصفية الحالية.');
+            if (!items.length) return alert('لا توجد مشتركين لديهم أرقام واتساب صحيحة وتنطبق عليهم التصفية الحالية. تأكد من تسجيل أرقام الهواتف واختيار مصدر الفواتير الصحيح.');
             waQueueItems = items;
             waQueueIndex = 0;
             waQueueOpened = false;
@@ -3333,7 +3336,23 @@
 
         function printReadingSheet() {
             renderReadingSheet();
-            document.getElementById('dynamicPageOrientation').innerHTML = `@media print { @page { size: A4 landscape; margin: 8mm; } #printableReadingSheet { display:block !important; } #printableReadingSheet table { width:100%; border-collapse:collapse; } #printableReadingSheet tr { break-inside:avoid; page-break-inside:avoid; } }`;
+            const style = document.getElementById('dynamicPageOrientation');
+            style.innerHTML = `
+                @media print {
+                    @page { size: A4 landscape !important; margin: 7mm !important; }
+                    html, body { width: 100% !important; min-width: 0 !important; background: #fff !important; }
+                    body * { visibility: hidden !important; }
+                    #reading-sheet, #reading-sheet * { visibility: visible !important; }
+                    #reading-sheet { display: block !important; position: absolute !important; inset: 0 auto auto 0 !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
+                    #reading-sheet .card-box { display: block !important; width: 100% !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; border: 0 !important; }
+                    #printableReadingSheet { display: block !important; width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; }
+                    #printableReadingSheet .report-header-print { display: grid !important; grid-template-columns: 1fr 2fr 1fr !important; align-items: start !important; width: 100% !important; }
+                    #readingSheetTable { display: table !important; width: 100% !important; min-width: 0 !important; table-layout: auto !important; border-collapse: collapse !important; }
+                    #readingSheetTable th, #readingSheetTable td { border: 1px solid #000 !important; padding: 4px 5px !important; font-size: 10px !important; color: #000 !important; white-space: normal !important; }
+                    #readingSheetTable th { font-weight: 800 !important; background: #e5e7eb !important; }
+                    #printableReadingSheet tr { break-inside: avoid !important; page-break-inside: avoid !important; }
+                    .no-print { display: none !important; }
+                }`;
             window.print();
         }
 

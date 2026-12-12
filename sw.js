@@ -1,4 +1,4 @@
-const CACHE_NAME = "albadawi-water-v25-whatsapp-queue";
+const CACHE_NAME = "albadawi-water-v27-bulk-landscape-fix";
 const CORE_ASSETS = [
   "./",
   "./index.html",
