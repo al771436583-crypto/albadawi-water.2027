@@ -1116,7 +1116,7 @@
         <section id="reading-sheet" class="section">
             <div class="card-box">
                 <div class="card-header no-print" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between">
-                    <h3><i class="fa-solid fa-clipboard-list"></i> كشف تسجيل قراءات العدادات الميداني</h3>
+                    <h3><i class="fa-solid fa-clipboard-list"></i> كشف تحصيل فاتورة المياه الميداني</h3>
                     <div style="display:flex;gap:8px;flex-wrap:wrap">
                         <button id="refreshReadingSheetBtn" type="button" class="btn btn-outline" onclick="window.handleRefreshReadingSheet()"><i class="fa-solid fa-rotate"></i> تحديث الكشف</button>
                         <button class="btn btn-primary" onclick="printReadingSheet()"><i class="fa-solid fa-print"></i> طباعة / حفظ PDF</button>
@@ -1127,17 +1127,18 @@
                         <div style="font-weight:800;font-size:.85rem;line-height:1.5">الجمهورية اليمنية<br><span id="readingSheetDistrict"></span></div>
                         <div style="text-align:center">
                             <h3 id="readingSheetProject" style="font-size:1.05rem;font-weight:800;color:#000"></h3>
-                            <div style="border:1.5px solid #000;padding:4px 10px;margin-top:4px;font-weight:800;background:#e2e8f0">كشف تسجيل قراءات العدادات - <span id="readingSheetPeriod"></span></div>
+                            <div style="border:1.5px solid #000;padding:4px 10px;margin-top:4px;font-weight:800;background:#e2e8f0">كشف تحصيل فاتورة المياه - <span id="readingSheetPeriod"></span></div>
                         </div>
                         <div style="text-align:left;font-weight:800;font-size:.85rem">تاريخ الطباعة: <span id="readingSheetDate"></span><br>عدد المشتركين: <span id="readingSheetCount"></span></div>
                     </div>
                     <table class="data-table" id="readingSheetTable">
-                        <thead><tr><th>م</th><th>اسم المشترك</th><th>رقم العداد</th><th>القراءة السابقة</th><th>القراءة الجديدة</th><th>حالة الخدمة</th><th>عنوان السكن</th></tr></thead>
+                        <thead><tr><th>م</th><th>اسم المشترك</th><th>رقم العداد</th><th>القراءة السابقة</th><th>القراءة الجديدة</th><th>الاستهلاك</th><th>قيمة الوحدة</th><th>القيمة</th><th>متأخرات سابقة</th><th>الإجمالي</th><th>التاريخ</th><th>الدورة</th><th>عنوان السكن</th><th>المسلّم</th></tr></thead>
                         <tbody id="readingSheetBody"></tbody>
+                        <tfoot id="readingSheetFoot"></tfoot>
                     </table>
-                    <div style="display:flex;justify-content:space-between;margin-top:10px;font-weight:800;font-size:.85rem;border-top:1.5px solid #000;padding-top:5px"><span>توقيع قارئ العدادات: __________________</span><span>ملاحظات: __________________</span></div>
+                    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:8px;font-weight:800;font-size:.82rem;border-top:1.5px solid #000;padding-top:5px"><span>إجمالي المبالغ المسلّمة: <b id="readingSheetPaidTotal">0</b> ريال</span><span>توقيع قارئ العدادات: __________________</span><span>توقيع المستلم: __________________</span></div>
                 </div>
-                <p class="no-print" style="color:#475569;font-size:.85rem;margin-top:10px">يشمل الكشف جميع المشتركين، بما فيهم الموقوفة خدماتهم للمتابعة. القراءة الجديدة فارغة لتعبئتها ميدانياً، ولا تُنشأ أي فاتورة من هذا الكشف.</p>
+                <p class="no-print" style="color:#475569;font-size:.85rem;margin-top:10px">يشمل جميع المشتركين. أدخل القراءة الجديدة والمبلغ الذي حصّله القارئ من كل مشترك في خانة «المسلّم». تُحفظ القيم في حسابات الدورة المحددة، ويُحسب إجمالي التحصيل تلقائياً.</p>
             </div>
         </section>
 
@@ -3322,30 +3323,71 @@
             `;
         }
 
+        function updateFieldReadingSheet(subId, field, value) {
+            const { year, month, cycle } = getSelectedPeriod();
+            const rec = getOrInitRecord(year, month, cycle, subId);
+            const number = Math.max(0, Number(value) || 0);
+            if (field === 'currRead') {
+                if (number < (Number(rec.prevRead) || 0)) {
+                    alert('القراءة الجديدة لا يمكن أن تكون أقل من القراءة السابقة.');
+                    renderReadingSheet();
+                    return;
+                }
+                rec.currRead = number;
+            } else if (field === 'paid') {
+                rec.paid = number;
+                if (number > 0 && !rec.payDate) rec.payDate = new Date().toISOString().slice(0,10);
+            }
+            saveDB();
+            renderReadingSheet();
+            updateDashboardStats();
+        }
+
         function renderReadingSheet() {
             const { year, month, cycle } = getSelectedPeriod();
             const tbody = document.getElementById('readingSheetBody');
+            const tfoot = document.getElementById('readingSheetFoot');
             if (!tbody) return;
             const monthName = monthNames[month] || String(month);
-            const cycleLabel = cycle === 2 ? 'الدورة الثانية (16 - نهاية الشهر)' : 'الدورة الأولى (1 - 15)';
+            const cycleLabel = cycle === 2 ? 'الثانية' : 'الأولى';
             document.getElementById('readingSheetProject').textContent = db.settings.projectName || 'مشروع البدوي للمياه الصحية';
             document.getElementById('readingSheetDistrict').textContent = [db.settings.countryLine || 'الجمهورية اليمنية', db.settings.districtLine || '', db.settings.neighborhoodLine || ''].filter(Boolean).join(' | ');
-            document.getElementById('readingSheetPeriod').textContent = `${monthName} ${year}م - ${cycleLabel}`;
+            document.getElementById('readingSheetPeriod').textContent = `${monthName} ${year}م - الدورة ${cycleLabel}`;
             document.getElementById('readingSheetDate').textContent = new Date().toLocaleDateString('ar-YE');
             const subscribers = (db.subscribers || []).slice().sort((a,b) => Number(a.id)-Number(b.id));
             document.getElementById('readingSheetCount').textContent = subscribers.length;
             tbody.innerHTML = '';
+            let sumUnits = 0, sumValue = 0, sumArrears = 0, sumDue = 0, sumPaid = 0;
             subscribers.forEach((sub, idx) => {
-                const previous = getServiceLatestReading(sub.id);
+                const rec = getOrInitRecord(year, month, cycle, sub.id);
+                const calc = calcRecordTotals(rec);
+                const prevInfo = getPrevMonthInfo(year, month, cycle, sub.id);
+                const previous = Number(rec.prevRead ?? prevInfo.prevRead) || 0;
                 const statusRaw = String(sub.status || 'نشط');
                 const isPaused = /موقوف|متوقف|غير نشط|paused|inactive/i.test(statusRaw);
-                const status = isPaused ? 'موقوف - للمتابعة' : 'نشط';
                 const tr = document.createElement('tr');
-                tr.innerHTML = `<td>${idx+1}</td><td style="text-align:right;font-weight:700">${escapePilotHTML(sub.name || '')}</td><td>${escapePilotHTML(sub.meter || '')}</td><td>${Number.isFinite(Number(previous)) ? Number(previous).toLocaleString('en-US') : '0'}</td><td style="min-width:90px;height:28px">&nbsp;</td><td>${status}</td><td>${escapePilotHTML(sub.address || '')}</td>`;
+                tr.innerHTML = `<td>${idx+1}</td>
+                    <td style="text-align:right;font-weight:700">${escapePilotHTML(sub.name || '')}</td>
+                    <td dir="ltr">${escapePilotHTML(sub.meter || '')}</td>
+                    <td>${previous.toLocaleString('en-US')}</td>
+                    <td><input aria-label="القراءة الجديدة للمشترك ${escapePilotHTML(sub.name || '')}" type="number" min="${previous}" step="any" value="${Number(rec.currRead) === previous ? '' : Number(rec.currRead)}" placeholder="الجديدة" onchange="updateFieldReadingSheet(${sub.id},'currRead',this.value)" style="width:65px;min-width:55px;border:1px solid #64748b;text-align:center;padding:3px;background:#fff"></td>
+                    <td>${calc.units.toLocaleString('en-US')}</td>
+                    <td>${calc.price.toLocaleString('en-US')}</td>
+                    <td>${calc.consumptionVal.toLocaleString('en-US')}</td>
+                    <td>${calc.arrears.toLocaleString('en-US')}</td>
+                    <td>${calc.totalDue.toLocaleString('en-US')}</td>
+                    <td>${escapePilotHTML(rec.payDate || '')}</td>
+                    <td>${cycle}</td>
+                    <td style="text-align:right">${escapePilotHTML(sub.address || '')}</td>
+                    <td><input aria-label="المبلغ المسلّم من المشترك ${escapePilotHTML(sub.name || '')}" type="number" min="0" step="any" value="${Number(rec.paid) || ''}" placeholder="المسلّم" onchange="updateFieldReadingSheet(${sub.id},'paid',this.value)" style="width:70px;min-width:58px;border:1px solid #15803d;text-align:center;padding:3px;background:#f0fdf4"></td>`;
                 if (isPaused) tr.style.backgroundColor = '#fff7ed';
                 tbody.appendChild(tr);
+                sumUnits += calc.units; sumValue += calc.consumptionVal; sumArrears += calc.arrears; sumDue += calc.totalDue; sumPaid += Number(rec.paid) || 0;
             });
-            if (!subscribers.length) tbody.innerHTML = '<tr><td colspan="7">لا يوجد مشتركون في قاعدة البيانات.</td></tr>';
+            if (!subscribers.length) tbody.innerHTML = '<tr><td colspan="14">لا يوجد مشتركون في قاعدة البيانات.</td></tr>';
+            if (tfoot) tfoot.innerHTML = `<tr><th colspan="5">الإجمالي</th><th>${sumUnits.toLocaleString('en-US')}</th><th>—</th><th>${sumValue.toLocaleString('en-US')}</th><th>${sumArrears.toLocaleString('en-US')}</th><th>${sumDue.toLocaleString('en-US')}</th><th colspan="3">—</th><th>${sumPaid.toLocaleString('en-US')}</th></tr>`;
+            const paidTotal = document.getElementById('readingSheetPaidTotal');
+            if (paidTotal) paidTotal.textContent = sumPaid.toLocaleString('en-US');
         }
 
         function printReadingSheet() {
@@ -3366,15 +3408,23 @@
                     #readingSheetTable thead { display: table-header-group !important; }
                     #readingSheetTable tbody { display: table-row-group !important; }
                     #readingSheetTable tr { break-inside: avoid !important; page-break-inside: avoid !important; }
-                    #readingSheetTable th, #readingSheetTable td { border: 1px solid #000 !important; padding: 1.2mm 1mm !important; height: 5.1mm !important; max-height: 5.1mm !important; line-height: 1.15 !important; font-size: 8.5pt !important; color: #000 !important; white-space: normal !important; overflow-wrap: anywhere !important; vertical-align: middle !important; }
+                    #readingSheetTable th, #readingSheetTable td { border: 1px solid #000 !important; padding: .8mm .55mm !important; height: 5mm !important; max-height: 5mm !important; line-height: 1.08 !important; font-size: 6.4pt !important; color: #000 !important; white-space: normal !important; overflow-wrap: anywhere !important; vertical-align: middle !important; }
                     #readingSheetTable th { font-weight: 800 !important; background: #e5e7eb !important; }
-                    #readingSheetTable th:nth-child(1), #readingSheetTable td:nth-child(1) { width: 6% !important; }
-                    #readingSheetTable th:nth-child(2), #readingSheetTable td:nth-child(2) { width: 23% !important; }
-                    #readingSheetTable th:nth-child(3), #readingSheetTable td:nth-child(3) { width: 12% !important; }
-                    #readingSheetTable th:nth-child(4), #readingSheetTable td:nth-child(4) { width: 13% !important; }
-                    #readingSheetTable th:nth-child(5), #readingSheetTable td:nth-child(5) { width: 14% !important; }
-                    #readingSheetTable th:nth-child(6), #readingSheetTable td:nth-child(6) { width: 14% !important; }
-                    #readingSheetTable th:nth-child(7), #readingSheetTable td:nth-child(7) { width: 18% !important; }
+                    #readingSheetTable th:nth-child(1), #readingSheetTable td:nth-child(1) { width: 3% !important; }
+                    #readingSheetTable th:nth-child(2), #readingSheetTable td:nth-child(2) { width: 15% !important; }
+                    #readingSheetTable th:nth-child(3), #readingSheetTable td:nth-child(3) { width: 7% !important; }
+                    #readingSheetTable th:nth-child(4), #readingSheetTable td:nth-child(4) { width: 6% !important; }
+                    #readingSheetTable th:nth-child(5), #readingSheetTable td:nth-child(5) { width: 7% !important; }
+                    #readingSheetTable th:nth-child(6), #readingSheetTable td:nth-child(6) { width: 5% !important; }
+                    #readingSheetTable th:nth-child(7), #readingSheetTable td:nth-child(7) { width: 6% !important; }
+                    #readingSheetTable th:nth-child(8), #readingSheetTable td:nth-child(8) { width: 6% !important; }
+                    #readingSheetTable th:nth-child(9), #readingSheetTable td:nth-child(9) { width: 7% !important; }
+                    #readingSheetTable th:nth-child(10), #readingSheetTable td:nth-child(10) { width: 7% !important; }
+                    #readingSheetTable th:nth-child(11), #readingSheetTable td:nth-child(11) { width: 7% !important; }
+                    #readingSheetTable th:nth-child(12), #readingSheetTable td:nth-child(12) { width: 4% !important; }
+                    #readingSheetTable th:nth-child(13), #readingSheetTable td:nth-child(13) { width: 10% !important; }
+                    #readingSheetTable th:nth-child(14), #readingSheetTable td:nth-child(14) { width: 10% !important; }
+                    #readingSheetTable tfoot { display: table-row-group !important; }
                     #printableReadingSheet > div:last-child { margin-top: 2mm !important; padding-top: 1mm !important; font-size: 8pt !important; }
                     .no-print { display: none !important; }
                 }`;

@@ -1,4 +1,4 @@
-const CACHE_NAME = "albadawi-water-v29-reading-refresh-button-fix";
+const CACHE_NAME = "albadawi-water-v30-collection-sheet";
 const CORE_ASSETS = [
   "./",
   "./index.html",
