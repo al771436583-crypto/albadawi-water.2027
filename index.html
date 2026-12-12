@@ -3374,8 +3374,8 @@
                     <td style="text-align:right;font-weight:700">${escapePilotHTML(sub.name || '')}</td>
                     <td dir="ltr">${escapePilotHTML(sub.meter || '')}</td>
                     <td>${previous.toLocaleString('en-US')}</td>
-                    <td class="reading-entry-cell"><input aria-label="القراءة الجديدة للمشترك ${escapePilotHTML(sub.name || '')}" type="number" inputmode="decimal" min="${previous}" step="any" value="${Number(rec.currRead) === previous ? '' : Number(rec.currRead)}" placeholder="اكتب القراءة" onchange="updateFieldReadingSheet(${sub.id},'currRead',this.value)" style="width:92px;min-width:82px;height:38px;border:2px solid #2563eb;border-radius:5px;text-align:center;padding:4px;background:#fff;font-size:16px"></td>
-                    <td class="reading-entry-cell"><input aria-label="المبلغ المسلّم من المشترك ${escapePilotHTML(sub.name || '')}" type="number" inputmode="decimal" min="0" step="any" value="${Number(rec.paid) || ''}" placeholder="اكتب المبلغ" onchange="updateFieldReadingSheet(${sub.id},'paid',this.value)" style="width:92px;min-width:82px;height:38px;border:2px solid #15803d;border-radius:5px;text-align:center;padding:4px;background:#f0fdf4;font-size:16px"></td>
+                    <td class="reading-entry-cell"><input aria-label="القراءة الجديدة للمشترك ${escapePilotHTML(sub.name || '')}" type="number" inputmode="decimal" min="${previous}" step="any" value="${Number(rec.currRead) === previous ? '' : Number(rec.currRead)}" onchange="updateFieldReadingSheet(${sub.id},'currRead',this.value)" style="width:92px;min-width:82px;height:38px;border:2px solid #2563eb;border-radius:5px;text-align:center;padding:4px;background:#fff;font-size:16px"></td>
+                    <td class="reading-entry-cell"><input aria-label="المبلغ المسلّم من المشترك ${escapePilotHTML(sub.name || '')}" type="number" inputmode="decimal" min="0" step="any" value="${Number(rec.paid) || ''}" onchange="updateFieldReadingSheet(${sub.id},'paid',this.value)" style="width:92px;min-width:82px;height:38px;border:2px solid #15803d;border-radius:5px;text-align:center;padding:4px;background:#f0fdf4;font-size:16px"></td>
                     <td>${calc.units.toLocaleString('en-US')}</td>
                     <td>${calc.price.toLocaleString('en-US')}</td>
                     <td>${calc.consumptionVal.toLocaleString('en-US')}</td>
@@ -3414,6 +3414,8 @@
                     #readingSheetTable tr { break-inside: avoid !important; page-break-inside: avoid !important; }
                     #readingSheetTable th, #readingSheetTable td { border: 1px solid #000 !important; padding: .8mm .55mm !important; height: 5mm !important; max-height: 5mm !important; line-height: 1.08 !important; font-size: 6.4pt !important; color: #000 !important; white-space: normal !important; overflow-wrap: anywhere !important; vertical-align: middle !important; }
                     #readingSheetTable th { font-weight: 800 !important; background: #e5e7eb !important; }
+                    #readingSheetTable .reading-entry-cell input::placeholder { color: transparent !important; -webkit-text-fill-color: transparent !important; }
+                    #readingSheetTable .reading-entry-cell input { color: #000 !important; }
                     #readingSheetTable th:nth-child(1), #readingSheetTable td:nth-child(1) { width: 3% !important; }
                     #readingSheetTable th:nth-child(2), #readingSheetTable td:nth-child(2) { width: 15% !important; }
                     #readingSheetTable th:nth-child(3), #readingSheetTable td:nth-child(3) { width: 7% !important; }
