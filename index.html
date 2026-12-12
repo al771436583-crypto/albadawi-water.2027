@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-       <title>مشروع مياه</title>
+    <title>مشروع عبدالحميد البدوي للمياه الصحية</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -733,6 +733,9 @@
         <button class="nav-btn" onclick="switchTab('monthly-report', this)">
             <i class="fa-solid fa-file-invoice"></i> الكشوفات الشهرية (A4 أفقي)
         </button>
+        <button class="nav-btn" onclick="switchTab('reading-sheet', this); renderReadingSheet()">
+            <i class="fa-solid fa-clipboard-list"></i> كشف تسجيل القراءات الميداني
+        </button>
         <button class="nav-btn" onclick="switchTab('invoices-print', this)">
             <i class="fa-solid fa-print"></i> طباعة الفواتير (3/صفحة)
         </button>
@@ -1001,7 +1004,17 @@
                             <option value="UNPAID">المشتركون الذين عليهم متبقي / مستحقات فقط</option>
                         </select>
                         <button class="btn btn-outline" onclick="copyAllWhatsAppMessages()"><i class="fa-regular fa-copy"></i> نسخ جميع الرسائل</button>
+                        <button class="btn btn-whatsapp" onclick="startWhatsAppQueue()"><i class="fa-brands fa-whatsapp"></i> بدء الإرسال الجماعي</button>
                     </div>
+                </div>
+                <div id="waQueuePanel" style="display:none;margin:12px 0;padding:14px;border:1px solid #b7e4c7;border-radius:10px;background:#f0fdf4;">
+                    <div id="waQueueStatus" style="font-weight:800;margin-bottom:10px;">جاهز للإرسال</div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button id="waQueueOpenBtn" class="btn btn-whatsapp" onclick="openCurrentWhatsAppQueueItem()">فتح محادثة المشترك</button>
+                        <button id="waQueueConfirmBtn" class="btn btn-success" onclick="confirmCurrentWhatsAppQueueItem()" disabled>تم الإرسال، التالي</button>
+                        <button class="btn btn-outline" onclick="cancelWhatsAppQueue()">إنهاء القائمة</button>
+                    </div>
+                    <small style="display:block;margin-top:8px;color:#475569">بعد الضغط على إرسال داخل واتساب، ارجع إلى البرنامج واضغط «تم الإرسال، التالي». لا يمكن للبرنامج معرفة ذلك تلقائياً.</small>
                 </div>
 
                 <div class="form-group" style="margin-bottom: 15px;">
@@ -1093,6 +1106,35 @@
                         </div>
                     </div>
                 </div>
+            </div>
+        </section>
+
+        <!-- كشف ميداني ديناميكي لتسجيل القراءات -->
+        <section id="reading-sheet" class="section">
+            <div class="card-box">
+                <div class="card-header no-print" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+                    <h3><i class="fa-solid fa-clipboard-list"></i> كشف تسجيل قراءات العدادات الميداني</h3>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                        <button class="btn btn-outline" onclick="renderReadingSheet()"><i class="fa-solid fa-rotate"></i> تحديث الكشف</button>
+                        <button class="btn btn-primary" onclick="printReadingSheet()"><i class="fa-solid fa-print"></i> طباعة / حفظ PDF</button>
+                    </div>
+                </div>
+                <div id="printableReadingSheet">
+                    <div class="report-header-print" style="margin-bottom:8px">
+                        <div style="font-weight:800;font-size:.85rem;line-height:1.5">الجمهورية اليمنية<br><span id="readingSheetDistrict"></span></div>
+                        <div style="text-align:center">
+                            <h3 id="readingSheetProject" style="font-size:1.05rem;font-weight:800;color:#000"></h3>
+                            <div style="border:1.5px solid #000;padding:4px 10px;margin-top:4px;font-weight:800;background:#e2e8f0">كشف تسجيل قراءات العدادات - <span id="readingSheetPeriod"></span></div>
+                        </div>
+                        <div style="text-align:left;font-weight:800;font-size:.85rem">تاريخ الطباعة: <span id="readingSheetDate"></span><br>عدد المشتركين: <span id="readingSheetCount"></span></div>
+                    </div>
+                    <table class="data-table" id="readingSheetTable">
+                        <thead><tr><th>م</th><th>اسم المشترك</th><th>رقم العداد</th><th>القراءة السابقة</th><th>القراءة الجديدة</th><th>حالة الخدمة</th><th>عنوان السكن</th></tr></thead>
+                        <tbody id="readingSheetBody"></tbody>
+                    </table>
+                    <div style="display:flex;justify-content:space-between;margin-top:10px;font-weight:800;font-size:.85rem;border-top:1.5px solid #000;padding-top:5px"><span>توقيع قارئ العدادات: __________________</span><span>ملاحظات: __________________</span></div>
+                </div>
+                <p class="no-print" style="color:#475569;font-size:.85rem;margin-top:10px">يشمل الكشف جميع المشتركين، بما فيهم الموقوفة خدماتهم للمتابعة. القراءة الجديدة فارغة لتعبئتها ميدانياً، ولا تُنشأ أي فاتورة من هذا الكشف.</p>
             </div>
         </section>
 
@@ -2102,7 +2144,7 @@
                 rows.forEach((r, idx) => {
                     const sub = db.subscribers.find(x => String(x.id) === String(r.subscriberId));
                     const c = calculateBillingRecordTotals(r);
-                    const sentBadge = r.waSentAt ? `<span class="badge badge-active">فُتح واتساب: ${escapePilotHTML(r.waSentAt)}</span>` : `<span class="badge badge-stopped">لم تُرسل</span>`;
+                    const sentBadge = r.waSentAt ? `<span class="badge badge-active">أُكّد الإرسال: ${escapePilotHTML(r.waSentAt)}</span>` : `<span class="badge badge-stopped">لم تُرسل</span>`;
                     const tr = document.createElement('tr');
                     tr.innerHTML = `<td>${idx+1}</td><td style="text-align:right;font-weight:700">${escapePilotHTML(r.subscriberName)}</td><td dir="ltr">${escapePilotHTML(sub.phone || '-')}</td><td><strong>${c.units}</strong></td><td>${c.totalDue.toLocaleString()}</td><td style="color:var(--success);font-weight:700">${c.paid.toLocaleString()}</td><td style="color:var(--danger);font-weight:800">${c.remaining.toLocaleString()}</td><td>${sentBadge}</td><td><button class="btn btn-whatsapp" style="padding:5px 10px" onclick="sendLedgerWhatsApp('${encodeURIComponent(r.periodId)}','${encodeURIComponent(r.subscriberId)}')"><i class="fa-brands fa-whatsapp"></i> إرسال</button></td>`;
                     tbody.appendChild(tr);
@@ -2127,7 +2169,7 @@
                 }
 
                 const sentBadge = rec.waSentAt
-                    ? `<span class="badge badge-active" title="تم فتح واتساب"><i class="fa-solid fa-check-double"></i> فُتح واتساب: ${rec.waSentAt}</span>`
+                    ? `<span class="badge badge-active" title="تم تأكيد الإرسال"><i class="fa-solid fa-check-double"></i> أُكّد الإرسال: ${rec.waSentAt}</span>`
                     : `<span class="badge badge-stopped">لم تُرسل</span>`;
 
                 const tr = document.createElement('tr');
@@ -2147,7 +2189,7 @@
                         <button class="btn btn-whatsapp" style="padding:5px 10px;" onclick="sendDirectWhatsApp(${sub.id})">
                             <i class="fa-brands fa-whatsapp"></i> إرسال
                         </button>
-                        ${rec.waSentAt ? `<button class="btn btn-outline" style="padding:5px 7px;" title="تصفير حالة فتح واتساب" onclick="clearWaSentStatus(${sub.id})"><i class="fa-solid fa-rotate-left"></i></button>` : ''}
+                        ${rec.waSentAt ? `<button class="btn btn-outline" style="padding:5px 7px;" title="إلغاء تأكيد الإرسال" onclick="clearWaSentStatus(${sub.id})"><i class="fa-solid fa-rotate-left"></i></button>` : ''}
                     </td>
                 `;
                 tbody.appendChild(tr);
@@ -2175,11 +2217,6 @@
             const message = buildLedgerWaMessage(record, sub, totals);
             const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
             openWhatsAppLink(url);
-            const now = new Date();
-            record.waSentAt = `${billingDateISO(now)} (${now.toLocaleTimeString('ar-YE',{hour:'2-digit',minute:'2-digit'})})`;
-            record.waSentCount = (Number(record.waSentCount) || 0) + 1;
-            saveDB();
-            renderWhatsAppList();
         }
 
         function openWaModal(subId) {
@@ -2214,7 +2251,7 @@
             const now = new Date();
             const dateStr = billingDateISO(now);
             const timeStr = now.toLocaleTimeString('ar-YE', { hour: '2-digit', minute: '2-digit' });
-            // يسجل البرنامج فتح رابط واتساب وتجهيز الرسالة، ولا يستطيع التحقق من ضغط المستخدم على زر الإرسال داخل واتساب.
+            // يُستدعى هذا الإجراء فقط بعد أن يؤكد المستخدم أنه ضغط زر الإرسال داخل واتساب.
             rec.waSentAt = `${dateStr} (${timeStr})`;
             rec.waSentCount = (Number(rec.waSentCount) || 0) + 1;
             saveDB();
@@ -2239,11 +2276,6 @@
             }
             const url = `https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`;
             openWhatsAppLink(url);
-            if (activeModalSubId) {
-                const year = document.getElementById('globalYear').value;
-                const month = document.getElementById('globalMonth').value;
-                markWaSent(activeModalSubId, year, month);
-            }
         }
 
         function sendDirectWhatsApp(subId) {
@@ -2258,7 +2290,92 @@
             const text = buildSubscriberWaMessage(sub, year, month);
             const url = `https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`;
             openWhatsAppLink(url);
-            markWaSent(subId, year, month);
+        }
+
+        // قائمة إرسال جماعي متتابعة: لا تُسجّل الرسالة مرسلة إلا بعد تأكيد المستخدم.
+        let waQueueItems = [];
+        let waQueueIndex = 0;
+        let waQueueOpened = false;
+
+        function startWhatsAppQueue() {
+            const { year, month, cycle } = getSelectedPeriod();
+            const filterType = document.getElementById('waFilterType').value;
+            const source = document.getElementById('waBillingSource')?.value || 'LEGACY';
+            const items = [];
+            if (source === 'NEW_LEDGER') {
+                getSelectedLedgerWhatsAppRecords().forEach(record => {
+                    const sub = db.subscribers.find(x => String(x.id) === String(record.subscriberId));
+                    if (!sub) return;
+                    const totals = calculateBillingRecordTotals(record);
+                    if (filterType === 'UNPAID' && totals.remaining <= 0) return;
+                    if (filterType === 'UNSENT' && record.waSentAt) return;
+                    if (filterType === 'SENT' && !record.waSentAt) return;
+                    const phone = formatPhoneForWhatsApp(sub.phone);
+                    if (!phone) return;
+                    const message = buildLedgerWaMessage(record, sub, totals);
+                    items.push({ name: record.subscriberName || sub.name, url: `https://wa.me/${phone}?text=${encodeURIComponent(message)}`, confirm: () => {
+                        const now = new Date();
+                        record.waSentAt = `${billingDateISO(now)} (${now.toLocaleTimeString('ar-YE',{hour:'2-digit',minute:'2-digit'})})`;
+                        record.waSentCount = (Number(record.waSentCount) || 0) + 1;
+                        saveDB();
+                    }});
+                });
+            } else {
+                db.subscribers.filter(matchesSearch).forEach(sub => {
+                    const rec = getOrInitRecord(year, month, cycle, sub.id);
+                    const calc = calcRecordTotals(rec);
+                    if (filterType === 'UNPAID' && calc.remaining <= 0) return;
+                    if (filterType === 'UNSENT' && rec.waSentAt) return;
+                    if (filterType === 'SENT' && !rec.waSentAt) return;
+                    const phone = formatPhoneForWhatsApp(sub.phone);
+                    if (!phone) return;
+                    const message = buildSubscriberWaMessage(sub, year, month);
+                    items.push({ name: sub.name, url: `https://wa.me/${phone}?text=${encodeURIComponent(message)}`, confirm: () => markWaSent(sub.id, year, month) });
+                });
+            }
+            if (!items.length) return alert('لا توجد مشتركين لديهم أرقام واتساب صحيحة وتنطبق عليهم التصفية الحالية.');
+            waQueueItems = items;
+            waQueueIndex = 0;
+            waQueueOpened = false;
+            document.getElementById('waQueuePanel').style.display = 'block';
+            updateWhatsAppQueueStatus();
+        }
+
+        function updateWhatsAppQueueStatus() {
+            const status = document.getElementById('waQueueStatus');
+            const openBtn = document.getElementById('waQueueOpenBtn');
+            const confirmBtn = document.getElementById('waQueueConfirmBtn');
+            if (!waQueueItems.length || waQueueIndex >= waQueueItems.length) {
+                status.innerText = `اكتملت القائمة. تم تأكيد ${waQueueItems.length} رسالة.`;
+                openBtn.disabled = true; confirmBtn.disabled = true;
+                renderWhatsAppList();
+                return;
+            }
+            const item = waQueueItems[waQueueIndex];
+            status.innerText = `المشترك ${waQueueIndex + 1} من ${waQueueItems.length}: ${item.name}${waQueueOpened ? ' — بعد الإرسال اضغط «تم الإرسال، التالي»' : ' — افتح المحادثة أولاً'}`;
+            openBtn.disabled = waQueueOpened;
+            confirmBtn.disabled = !waQueueOpened;
+        }
+
+        function openCurrentWhatsAppQueueItem() {
+            if (!waQueueItems.length || waQueueIndex >= waQueueItems.length) return;
+            openWhatsAppLink(waQueueItems[waQueueIndex].url);
+            waQueueOpened = true;
+            updateWhatsAppQueueStatus();
+        }
+
+        function confirmCurrentWhatsAppQueueItem() {
+            if (!waQueueOpened || !waQueueItems[waQueueIndex]) return;
+            waQueueItems[waQueueIndex].confirm();
+            waQueueIndex++;
+            waQueueOpened = false;
+            updateWhatsAppQueueStatus();
+        }
+
+        function cancelWhatsAppQueue() {
+            waQueueItems = []; waQueueIndex = 0; waQueueOpened = false;
+            document.getElementById('waQueuePanel').style.display = 'none';
+            renderWhatsAppList();
         }
 
         function copyAllWhatsAppMessages() {
@@ -3186,6 +3303,38 @@
                     <td colspan="3">المتبقي: ${(sumTotal - sumPaid).toLocaleString()} ريال</td>
                 </tr>
             `;
+        }
+
+        function renderReadingSheet() {
+            const { year, month, cycle } = getSelectedPeriod();
+            const tbody = document.getElementById('readingSheetBody');
+            if (!tbody) return;
+            const monthName = monthNames[month] || String(month);
+            const cycleLabel = cycle === 2 ? 'الدورة الثانية (16 - نهاية الشهر)' : 'الدورة الأولى (1 - 15)';
+            document.getElementById('readingSheetProject').textContent = db.settings.projectName || 'مشروع البدوي للمياه الصحية';
+            document.getElementById('readingSheetDistrict').textContent = [db.settings.countryLine || 'الجمهورية اليمنية', db.settings.districtLine || '', db.settings.neighborhoodLine || ''].filter(Boolean).join(' | ');
+            document.getElementById('readingSheetPeriod').textContent = `${monthName} ${year}م - ${cycleLabel}`;
+            document.getElementById('readingSheetDate').textContent = new Date().toLocaleDateString('ar-YE');
+            const subscribers = (db.subscribers || []).slice().sort((a,b) => Number(a.id)-Number(b.id));
+            document.getElementById('readingSheetCount').textContent = subscribers.length;
+            tbody.innerHTML = '';
+            subscribers.forEach((sub, idx) => {
+                const previous = getServiceLatestReading(sub.id);
+                const statusRaw = String(sub.status || 'نشط');
+                const isPaused = /موقوف|متوقف|غير نشط|paused|inactive/i.test(statusRaw);
+                const status = isPaused ? 'موقوف - للمتابعة' : 'نشط';
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${idx+1}</td><td style="text-align:right;font-weight:700">${escapePilotHTML(sub.name || '')}</td><td>${escapePilotHTML(sub.meter || '')}</td><td>${Number.isFinite(Number(previous)) ? Number(previous).toLocaleString('en-US') : '0'}</td><td style="min-width:90px;height:28px">&nbsp;</td><td>${status}</td><td>${escapePilotHTML(sub.address || '')}</td>`;
+                if (isPaused) tr.style.backgroundColor = '#fff7ed';
+                tbody.appendChild(tr);
+            });
+            if (!subscribers.length) tbody.innerHTML = '<tr><td colspan="7">لا يوجد مشتركون في قاعدة البيانات.</td></tr>';
+        }
+
+        function printReadingSheet() {
+            renderReadingSheet();
+            document.getElementById('dynamicPageOrientation').innerHTML = `@media print { @page { size: A4 landscape; margin: 8mm; } #printableReadingSheet { display:block !important; } #printableReadingSheet table { width:100%; border-collapse:collapse; } #printableReadingSheet tr { break-inside:avoid; page-break-inside:avoid; } }`;
+            window.print();
         }
 
         function printLandscapeReport() {
