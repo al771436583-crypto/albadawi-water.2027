@@ -754,6 +754,9 @@
         <button class="nav-btn" onclick="switchTab('settings', this)">
             <i class="fa-solid fa-gear"></i> الإعدادات والنسخ الاحتياطي
         </button>
+        <button class="nav-btn" onclick="switchTab('about', this); renderAboutInfo()">
+            <i class="fa-solid fa-circle-info"></i> حول البرنامج
+        </button>
     </aside>
 
     <main class="main-content">
@@ -1334,6 +1337,57 @@
                         <i class="fa-solid fa-upload"></i> استعادة بيانات من ملف
                         <input type="file" accept=".json" style="display: none;" onchange="importBackupJSON(event)">
                     </label>
+                </div>
+            </div>
+        </section>
+
+        <!-- صفحة حول البرنامج: معلومات تعريفية فقط ولا تعدل قاعدة البيانات -->
+        <section id="about" class="section">
+            <div class="card-box" style="max-width:900px; margin:0 auto; overflow:hidden;">
+                <div style="background:linear-gradient(135deg,#0f4c81,#087e8b); color:#fff; padding:28px 22px; text-align:center; border-radius:12px;">
+                    <div style="width:76px;height:76px;margin:0 auto 12px;border-radius:22px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:38px;">
+                        <i class="fa-solid fa-faucet-drip"></i>
+                    </div>
+                    <h2 id="aboutProjectName" style="font-size:1.55rem;margin:0 0 8px;">البدوي للمياه</h2>
+                    <p style="margin:0;opacity:.92;">نظام متكامل لإدارة المشتركين والقراءات والفواتير والتحصيل</p>
+                    <div style="display:inline-block;margin-top:15px;padding:7px 15px;border:1px solid rgba(255,255,255,.55);border-radius:30px;font-weight:800;">النسخة المستقرة - ديسمبر 2026</div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:20px;">
+                    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:15px;">
+                        <div style="color:#64748b;font-size:.82rem;margin-bottom:6px;"><i class="fa-solid fa-building"></i> الجهة المالكة</div>
+                        <strong>إدارة مشروع البدوي للمياه</strong>
+                    </div>
+                    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:15px;">
+                        <div style="color:#64748b;font-size:.82rem;margin-bottom:6px;"><i class="fa-solid fa-code-branch"></i> حالة الإصدار</div>
+                        <strong>نسخة مستقرة للاستخدام</strong>
+                    </div>
+                    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:15px;">
+                        <div style="color:#64748b;font-size:.82rem;margin-bottom:6px;"><i class="fa-solid fa-database"></i> حفظ البيانات</div>
+                        <strong>محلياً على جهاز المستخدم</strong>
+                    </div>
+                </div>
+
+                <div style="margin-top:20px;padding:18px;border:1px solid #e2e8f0;border-radius:10px;">
+                    <h3 style="margin:0 0 12px;color:#0f4c81;"><i class="fa-solid fa-list-check"></i> وظائف البرنامج</h3>
+                    <ul style="margin:0;padding-right:22px;line-height:2;">
+                        <li>إدارة قاعدة بيانات المشتركين وحالات الخدمة.</li>
+                        <li>تسجيل القراءات والتحصيل وفق الدورات المحددة.</li>
+                        <li>إصدار وطباعة الفواتير الفردية والجماعية.</li>
+                        <li>إعداد الكشوفات والتقارير وكشوف الحساب التراكمية.</li>
+                        <li>تصدير البيانات والاحتفاظ بنسخ احتياطية واستعادتها.</li>
+                    </ul>
+                </div>
+
+                <div style="margin-top:16px;padding:15px;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;color:#9a3412;line-height:1.8;">
+                    <strong><i class="fa-solid fa-shield-halved"></i> تنبيه مهم لحماية البيانات</strong>
+                    <p style="margin:5px 0 0;">احرص على إنشاء نسخة احتياطية بصورة دورية وحفظها خارج الهاتف. لا تمسح بيانات المتصفح أو بيانات التطبيق، ولا تثبّت تحديثاً قبل التأكد من وجود نسخة احتياطية حديثة وسليمة.</p>
+                </div>
+
+                <div style="text-align:center;margin-top:20px;padding-top:15px;border-top:1px solid #e2e8f0;color:#64748b;line-height:1.9;">
+                    <div id="aboutContactLine"></div>
+                    <strong style="color:#334155;">جميع الحقوق محفوظة لإدارة المشروع</strong>
+                    <div style="font-size:.8rem;">شكراً لثقتكم</div>
                 </div>
             </div>
         </section>
@@ -2012,6 +2066,16 @@
             return record;
         }
 
+        function renderAboutInfo() {
+            const projectName = (db && db.settings && db.settings.projectName) || 'البدوي للمياه';
+            const ownerLine = (db && db.settings && db.settings.ownerLine) || '';
+            const phone = (db && db.settings && db.settings.headerPhone) || '';
+            const title = document.getElementById('aboutProjectName');
+            const contact = document.getElementById('aboutContactLine');
+            if (title) title.textContent = projectName;
+            if (contact) contact.textContent = [ownerLine, phone].filter(Boolean).join(' | ');
+        }
+
         function switchTab(tabId, btn) {
             document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
             document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -2034,6 +2098,7 @@
             document.getElementById('waPeriodLabel').innerText = fullLabel;
             document.getElementById('mobilePeriodBadge').innerText = `${monthNames[month]} د${cycle} (${cNum}/24)`;
             document.getElementById('currentUnitPriceDisplay').innerText = db.settings.unitPrice;
+            renderAboutInfo();
 
             syncReportModeWithSelectedCycle();
             renderSubscribersTable();

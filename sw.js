@@ -1,4 +1,4 @@
-const CACHE_NAME = "albadawi-water-v33-reading-columns-aligned";
+const CACHE_NAME = "albadawi-water-about-page-stable-2026-12";
 const CORE_ASSETS = [
   "./",
   "./index.html",
