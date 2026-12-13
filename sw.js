@@ -1,4 +1,4 @@
-const CACHE_NAME = "almuthanna-water-branding-2026-12";
+const CACHE_NAME = "almuthanna-water-name-fix-2026-12-13";
 const CORE_ASSETS = [
   "./",
   "./index.html",
