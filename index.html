@@ -742,6 +742,9 @@
         <button class="nav-btn" onclick="switchTab('reading-sheet', this); renderReadingSheet()">
             <i class="fa-solid fa-clipboard-list"></i> كشف تسجيل القراءات الميداني
         </button>
+        <button class="nav-btn" onclick="switchTab('new-reading-entry', this); renderNewReadingEntry()">
+            <i class="fa-solid fa-file-import"></i> كشف إدخال القراءات الجديدة
+        </button>
         <button class="nav-btn" onclick="switchTab('invoices-print', this)">
             <i class="fa-solid fa-print"></i> طباعة الفواتير (3/صفحة)
         </button>
@@ -1148,6 +1151,30 @@
                     <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:8px;font-weight:800;font-size:.82rem;border-top:1.5px solid #000;padding-top:5px"><span>إجمالي المبالغ المسلّمة: <b id="readingSheetPaidTotal">0</b> ريال</span><span>توقيع قارئ العدادات: __________________</span><span>توقيع المستلم: __________________</span></div>
                 </div>
                 <p class="no-print" style="color:#475569;font-size:.85rem;margin-top:10px">يشمل جميع المشتركين. أدخل القراءة الجديدة والمبلغ الذي حصّله القارئ من كل مشترك في خانة «المسلّم». تُحفظ القيم في حسابات الدورة المحددة، ويُحسب إجمالي التحصيل تلقائياً.</p>
+            </div>
+        </section>
+
+        <!-- كشف مستقل لإدخال القراءات ثم اعتمادها في حسابات الفترة -->
+        <section id="new-reading-entry" class="section">
+            <div class="card-box">
+                <div class="card-header no-print" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+                    <h3><i class="fa-solid fa-file-import"></i> كشف إدخال القراءات الجديدة</h3>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                        <button class="btn btn-outline" type="button" onclick="renderNewReadingEntry()"><i class="fa-solid fa-rotate"></i> تحديث الكشف</button>
+                        <button class="btn btn-success" type="button" onclick="approveNewReadingEntries()"><i class="fa-solid fa-check"></i> اعتماد ونقل القراءات للحسابات</button>
+                    </div>
+                </div>
+                <div style="padding:10px 0;color:#475569;font-size:.88rem;line-height:1.8">
+                    أدخل هنا القراءات المنقولة من كشف التسجيل الورقي. تبقى القراءات مسودّة في هذا الكشف حتى تضغط «اعتماد ونقل القراءات للحسابات». بعد الاعتماد يحسب البرنامج الاستهلاك والقيمة تلقائياً في حسابات الدورة المحددة.
+                </div>
+                <div class="reading-sheet-scroll">
+                    <table class="data-table" id="newReadingEntryTable" style="min-width:650px">
+                        <thead><tr><th>م</th><th>اسم المشترك</th><th>رقم العداد</th><th>القراءة السابقة</th><th>القراءة الجديدة المدخلة</th><th>الاستهلاك المتوقع</th><th>قيمة الاستهلاك</th><th>حالة الإدخال</th></tr></thead>
+                        <tbody id="newReadingEntryBody"></tbody>
+                        <tfoot id="newReadingEntryFoot"></tfoot>
+                    </table>
+                </div>
+                <p id="newReadingEntryStatus" style="margin-top:10px;font-weight:800;color:#0f4c81"></p>
             </div>
         </section>
 
@@ -2119,6 +2146,7 @@
             renderSubscriberStatement();
             renderProjectFinancials();
             updateDashboardStats();
+            if (document.getElementById('new-reading-entry')?.classList.contains('active')) renderNewReadingEntry();
         }
 
         function handleGlobalSearch() {
@@ -3400,6 +3428,96 @@
                     <td colspan="3">المتبقي: ${(sumTotal - sumPaid).toLocaleString()} ريال</td>
                 </tr>
             `;
+        }
+
+        function getNewReadingDraftBucket() {
+            const { year, month, cycle } = getSelectedPeriod();
+            if (!db.newReadingDrafts || typeof db.newReadingDrafts !== 'object') db.newReadingDrafts = {};
+            const key = getPeriodKey(year, month, cycle);
+            if (!db.newReadingDrafts[key] || typeof db.newReadingDrafts[key] !== 'object') db.newReadingDrafts[key] = {};
+            return db.newReadingDrafts[key];
+        }
+
+        function updateNewReadingDraft(subId, value) {
+            const drafts = getNewReadingDraftBucket();
+            const clean = String(value ?? '').trim();
+            if (!clean) delete drafts[String(subId)];
+            else drafts[String(subId)] = clean;
+            saveDB();
+            renderNewReadingEntry();
+        }
+
+        function renderNewReadingEntry() {
+            const tbody = document.getElementById('newReadingEntryBody');
+            const tfoot = document.getElementById('newReadingEntryFoot');
+            if (!tbody || !tfoot) return;
+            const { year, month, cycle } = getSelectedPeriod();
+            const drafts = getNewReadingDraftBucket();
+            const subscribers = (db.subscribers || []).slice().sort((a,b) => Number(a.id)-Number(b.id));
+            tbody.innerHTML = '';
+            let entered = 0, totalUnits = 0, totalValue = 0;
+            subscribers.forEach((sub, idx) => {
+                const rec = getOrInitRecord(year, month, cycle, sub.id);
+                const previous = Number(rec.prevRead) || 0;
+                const raw = drafts[String(sub.id)] ?? '';
+                const reading = raw === '' ? null : Number(raw);
+                const valid = reading !== null && Number.isFinite(reading) && reading >= previous;
+                const units = valid ? reading - previous : 0;
+                const value = units * (Number(rec.unitPrice) || Number(db.settings.unitPrice) || 850);
+                if (raw !== '') entered++;
+                if (valid) { totalUnits += units; totalValue += value; }
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${idx+1}</td>
+                    <td style="text-align:right;font-weight:700">${escapePilotHTML(sub.name || '')}</td>
+                    <td dir="ltr">${escapePilotHTML(sub.meter || '')}</td>
+                    <td>${previous.toLocaleString('en-US')}</td>
+                    <td class="reading-entry-cell"><input type="number" inputmode="decimal" min="${previous}" step="any" value="${raw === '' ? '' : escapePilotHTML(raw)}" placeholder="أدخل القراءة" aria-label="القراءة الجديدة ${escapePilotHTML(sub.name || '')}" onchange="updateNewReadingDraft(${JSON.stringify(String(sub.id))},this.value)" style="width:100%;min-width:90px;box-sizing:border-box;height:38px;border:2px solid ${raw !== '' && !valid ? '#dc2626' : '#2563eb'};border-radius:5px;text-align:center;padding:4px;background:#eff6ff;font-size:16px"></td>
+                    <td>${valid ? units.toLocaleString('en-US') : '—'}</td>
+                    <td>${valid ? value.toLocaleString('en-US') : '—'}</td>
+                    <td style="font-weight:800;color:${raw === '' ? '#64748b' : (valid ? '#15803d' : '#dc2626')}">${raw === '' ? 'بانتظار الإدخال' : (valid ? 'جاهزة للاعتماد' : 'قراءة أقل من السابقة أو غير صحيحة')}</td>`;
+                tbody.appendChild(tr);
+            });
+            if (!subscribers.length) tbody.innerHTML = '<tr><td colspan="8">لا يوجد مشتركون في قاعدة البيانات.</td></tr>';
+            tfoot.innerHTML = `<tr><th colspan="4">الإجمالي</th><th>${entered} قراءة مدخلة</th><th>${totalUnits.toLocaleString('en-US')}</th><th>${totalValue.toLocaleString('en-US')} ريال</th><th>—</th></tr>`;
+            const status = document.getElementById('newReadingEntryStatus');
+            if (status) status.textContent = `الفترة المحددة: ${getPeriodLabel(year,month,cycle)} — القراءات المدخلة: ${entered} من ${subscribers.length}.`;
+        }
+
+        function approveNewReadingEntries() {
+            const { year, month, cycle } = getSelectedPeriod();
+            const key = getPeriodKey(year, month, cycle);
+            const drafts = getNewReadingDraftBucket();
+            const entries = Object.entries(drafts);
+            if (!entries.length) return alert('لم تدخل أي قراءة جديدة بعد.');
+            const invalid = [];
+            const ready = [];
+            entries.forEach(([subId, raw]) => {
+                const sub = (db.subscribers || []).find(x => String(x.id) === String(subId));
+                if (!sub) { invalid.push(`رقم المشترك ${subId}: غير موجود`); return; }
+                const rec = getOrInitRecord(year, month, cycle, sub.id);
+                const reading = Number(raw);
+                const previous = Number(rec.prevRead) || 0;
+                if (!Number.isFinite(reading) || reading < previous) {
+                    invalid.push(`${sub.name}: القراءة ${raw} أقل من القراءة السابقة ${previous}`);
+                    return;
+                }
+                ready.push({sub, rec, reading});
+            });
+            if (invalid.length) {
+                alert('لم يتم اعتماد أي قراءة بسبب وجود إدخالات غير صحيحة. صحح الآتي أولاً:\n' + invalid.slice(0,12).join('\n'));
+                return;
+            }
+            if (!confirm(`سيتم نقل ${ready.length} قراءة إلى حسابات ${getPeriodLabel(year,month,cycle)} واحتساب الاستهلاك والقيمة. هل تريد المتابعة؟`)) return;
+            ready.forEach(({rec,reading}) => { rec.currRead = reading; });
+            delete db.newReadingDrafts[key];
+            saveDB();
+            renderNewReadingEntry();
+            renderReadingSheet();
+            renderMonthlyEntryTable();
+            renderMonthlyReport();
+            renderInvoicesPreview();
+            updateDashboardStats();
+            alert(`تم اعتماد ونقل ${ready.length} قراءة بنجاح، وأصبحت معتمدة في حسابات الفترة المحددة.`);
         }
 
         function updateFieldReadingSheet(subId, field, value) {
