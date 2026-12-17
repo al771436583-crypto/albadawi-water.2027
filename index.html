@@ -1267,6 +1267,9 @@
                             <div style="text-align: left; font-weight: 700; font-size: 0.85rem; line-height: 1.5;" id="stmtMeterInfo"></div>
                         </div>
 
+                        <p style="margin:8px 0 12px;padding:9px 12px;border-right:4px solid var(--primary);background:#f1f5f9;border-radius:6px;font-size:.88rem;line-height:1.7;color:#334155;">
+                            يظهر الرصيد الافتتاحي قبل أكتوبر 2026 في سطر مستقل مرة واحدة. والمتأخرات المرحلة داخل كل دورة هي الرصيد المحمول إلى فاتورتها، وليست مبالغ جديدة تُجمع مرة أخرى.
+                        </p>
                         <table class="data-table" id="statementTable">
                             <thead>
                                 <tr>
@@ -1277,7 +1280,7 @@
                                     <th>سعر الوحدة</th>
                                     <th>قيمة الاستهلاك</th>
                                     <th>أخرى</th>
-                                    <th>المتأخرات المرحلة</th>
+                                    <th>المتأخرات المرحلة (الرصيد الداخل للدورة)</th>
                                     <th>الإجمالي</th>
                                     <th>المبلغ المسلم</th>
                                     <th>الرصيد المتبقي</th>
@@ -4007,9 +4010,20 @@
                 if (!rec || String(rec.subscriberId) !== String(subId)) return;
                 entries.push({ startDate:rec.periodStart, endDate:rec.periodEnd, kind:'ledger', rec, label:`${rec.periodStart} إلى ${rec.periodEnd} (${rec.billingMode === 'monthly' ? 'شهري' : 'نصف شهري'})` });
             });
-            entries.sort((a,b) => a.startDate.localeCompare(b.startDate) || a.endDate.localeCompare(b.endDate));
+            // ترتيب السجل زمنياً من الأقدم إلى الأحدث مع ثبات الترتيب عند تطابق التواريخ.
+            entries.sort((a,b) => a.startDate.localeCompare(b.startDate) || a.endDate.localeCompare(b.endDate) || (a.kind === 'legacy' ? -1 : 1));
             let totalUnits = 0, totalBilled = 0, totalPaid = 0;
-            let finalBalance = Number(sub.openingBalance) || 0;
+            const openingBalance = Math.max(0, Number(sub.openingBalance) || 0);
+            let finalBalance = openingBalance;
+
+            // سطر افتتاحي مستقل: هذا رصيد سابق على أول دورة، وليس فاتورة استهلاك جديدة.
+            if (openingBalance > 0) {
+                const openingRow = document.createElement('tr');
+                openingRow.style.background = '#fff8e8';
+                openingRow.innerHTML = `<td><strong>الرصيد الافتتاحي قبل أكتوبر 2026</strong></td><td>—</td><td>—</td><td>—</td><td>—</td><td>0</td><td>0</td><td><strong>${openingBalance.toLocaleString()}</strong></td><td><strong>${openingBalance.toLocaleString()}</strong></td><td style="color:var(--success);font-weight:700">0</td><td style="color:var(--danger);font-weight:800">${openingBalance.toLocaleString()}</td><td>—</td>`;
+                tbody.appendChild(openingRow);
+            }
+
             entries.forEach(entry => {
                 const rec = entry.rec;
                 let prev, curr, units, price, consumption, other, arrears, due, paid, remaining, payDate;
@@ -4027,7 +4041,7 @@
                 tbody.appendChild(tr);
             });
             document.getElementById('stmtTotalUnits').innerText = totalUnits.toLocaleString();
-            document.getElementById('stmtTotalBilled').innerText = (totalBilled + (Number(sub.openingBalance)||0)).toLocaleString();
+            document.getElementById('stmtTotalBilled').innerText = (totalBilled + openingBalance).toLocaleString();
             document.getElementById('stmtTotalPaid').innerText = totalPaid.toLocaleString();
             document.getElementById('stmtFinalBalance').innerText = finalBalance.toLocaleString();
         }
