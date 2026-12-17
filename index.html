@@ -745,6 +745,9 @@
         <button class="nav-btn" onclick="switchTab('new-reading-entry', this); renderNewReadingEntry()">
             <i class="fa-solid fa-file-import"></i> كشف إدخال القراءات الجديدة
         </button>
+        <button class="nav-btn" onclick="switchTab('previous-paid-entry', this); renderPreviousPaidEntry()">
+            <i class="fa-solid fa-money-bill-transfer"></i> كشف تنظيم المسلم والمتأخرات السابقة
+        </button>
         <button class="nav-btn" onclick="switchTab('invoices-print', this)">
             <i class="fa-solid fa-print"></i> طباعة الفواتير (3/صفحة)
         </button>
@@ -1175,6 +1178,31 @@
                     </table>
                 </div>
                 <p id="newReadingEntryStatus" style="margin-top:10px;font-weight:800;color:#0f4c81"></p>
+            </div>
+        </section>
+
+        <!-- كشف مستقل لمراجعة المسلم من الدورة السابقة وترحيل المتأخرات -->
+        <section id="previous-paid-entry" class="section">
+            <div class="card-box">
+                <div class="card-header no-print" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+                    <h3><i class="fa-solid fa-money-bill-transfer"></i> كشف تنظيم المسلم والمتأخرات السابقة</h3>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                        <button class="btn btn-outline" type="button" onclick="renderPreviousPaidEntry()"><i class="fa-solid fa-rotate"></i> تحديث الكشف</button>
+                        <button class="btn btn-success" type="button" onclick="approvePreviousPaidEntries()"><i class="fa-solid fa-check"></i> اعتماد المسلم وترحيل المتأخرات</button>
+                    </div>
+                </div>
+                <div style="padding:10px 0;color:#475569;font-size:.88rem;line-height:1.9">
+                    يعرض هذا الكشف المبالغ المسجلة فعلياً في الدورة السابقة للفترة المختارة. راجع المبلغ المسلم أو صححه عند الحاجة، ثم اعتمد التغييرات. يحسب البرنامج المتأخرات تلقائياً ويرحلها إلى حساب الدورة الحالية دون إعادة إنشاء الفواتير أو حذف السجلات السابقة.
+                    <div id="previousPaidPeriodInfo" style="font-weight:800;color:#0f4c81;margin-top:5px"></div>
+                </div>
+                <div class="reading-sheet-scroll">
+                    <table class="data-table" id="previousPaidEntryTable" style="min-width:850px">
+                        <thead><tr><th>م</th><th>اسم المشترك</th><th>رقم العداد</th><th>إجمالي فاتورة الدورة السابقة</th><th>المسلم المسجل</th><th>المسلم بعد المراجعة</th><th>المتأخرات المتبقية</th><th>الحالة</th></tr></thead>
+                        <tbody id="previousPaidEntryBody"></tbody>
+                        <tfoot id="previousPaidEntryFoot"></tfoot>
+                    </table>
+                </div>
+                <p id="previousPaidEntryStatus" style="margin-top:10px;font-weight:800;color:#0f4c81"></p>
             </div>
         </section>
 
@@ -2147,6 +2175,7 @@
             renderProjectFinancials();
             updateDashboardStats();
             if (document.getElementById('new-reading-entry')?.classList.contains('active')) renderNewReadingEntry();
+            if (document.getElementById('previous-paid-entry')?.classList.contains('active')) renderPreviousPaidEntry();
         }
 
         function handleGlobalSearch() {
@@ -2951,7 +2980,7 @@
 
             const prevCalc = calcRecordTotals(db.readings[prevKey][subId]);
             const currRec = getOrInitRecord(year, month, cycle, subId);
-            currRec.arrears = prevCalc.totalDue - paidVal;
+            currRec.arrears = Math.max(0, prevCalc.totalDue - paidVal);
 
             saveDB();
             renderMonthlyEntryTable();
@@ -3518,6 +3547,104 @@
             renderInvoicesPreview();
             updateDashboardStats();
             alert(`تم اعتماد ونقل ${ready.length} قراءة بنجاح، وأصبحت معتمدة في حسابات الفترة المحددة.`);
+        }
+
+        // مسودات مراجعة مبالغ التحصيل للدورة السابقة، منفصلة حسب الفترة الحالية.
+        function getPreviousPaidDraftBucket() {
+            const { year, month, cycle } = getSelectedPeriod();
+            if (!db.previousPaidDrafts || typeof db.previousPaidDrafts !== 'object') db.previousPaidDrafts = {};
+            const key = getPeriodKey(year, month, cycle);
+            if (!db.previousPaidDrafts[key] || typeof db.previousPaidDrafts[key] !== 'object') {
+                const drafts = {};
+                (db.subscribers || []).forEach(sub => {
+                    const info = getPrevMonthInfo(year, month, cycle, sub.id);
+                    drafts[String(sub.id)] = String(Math.max(0, Number(info.prevPaid) || 0));
+                });
+                db.previousPaidDrafts[key] = drafts;
+                saveDB();
+            }
+            return db.previousPaidDrafts[key];
+        }
+
+        function updatePreviousPaidDraft(subId, value) {
+            const clean = String(value ?? '').trim();
+            if (clean === '') return alert('أدخل المبلغ المسلم، ويمكن كتابة صفر إذا لم يسدد المشترك شيئاً.');
+            const amount = Number(clean);
+            if (!Number.isFinite(amount) || amount < 0) return alert('المبلغ المسلم يجب أن يكون رقماً صفرياً أو موجباً.');
+            const drafts = getPreviousPaidDraftBucket();
+            drafts[String(subId)] = String(amount);
+            saveDB();
+            renderPreviousPaidEntry();
+        }
+
+        function renderPreviousPaidEntry() {
+            const tbody = document.getElementById('previousPaidEntryBody');
+            const tfoot = document.getElementById('previousPaidEntryFoot');
+            if (!tbody || !tfoot) return;
+            const { year, month, cycle } = getSelectedPeriod();
+            const prev = getPrevPeriod(year, month, cycle);
+            const drafts = getPreviousPaidDraftBucket();
+            const subscribers = (db.subscribers || []).slice().sort((a,b) => Number(a.id)-Number(b.id));
+            const prevLabel = getPeriodLabel(prev.year, prev.month, prev.cycle);
+            const info = document.getElementById('previousPaidPeriodInfo');
+            if (info) info.textContent = `الفترة الحالية: ${getPeriodLabel(year,month,cycle)} — المبالغ المعروضة تخص: ${prevLabel}`;
+            tbody.innerHTML = '';
+            let totalDue = 0, totalRecorded = 0, totalDraftPaid = 0, totalArrears = 0, changed = 0;
+            subscribers.forEach((sub, idx) => {
+                const prevInfo = getPrevMonthInfo(year, month, cycle, sub.id);
+                const due = Math.max(0, Number(prevInfo.prevTotalDue) || 0);
+                const recordedPaid = Math.max(0, Number(prevInfo.prevPaid) || 0);
+                const raw = drafts[String(sub.id)] == null ? String(recordedPaid) : String(drafts[String(sub.id)]);
+                const draftPaid = Math.max(0, Number(raw) || 0);
+                const arrears = Math.max(0, due - draftPaid);
+                const isChanged = Math.abs(draftPaid - recordedPaid) > 0.000001;
+                totalDue += due; totalRecorded += recordedPaid; totalDraftPaid += draftPaid; totalArrears += arrears;
+                if (isChanged) changed++;
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${idx+1}</td>
+                    <td style="text-align:right;font-weight:700">${escapePilotHTML(sub.name || '')}</td>
+                    <td dir="ltr">${escapePilotHTML(sub.meter || '')}</td>
+                    <td>${due.toLocaleString('en-US')}</td>
+                    <td>${recordedPaid.toLocaleString('en-US')}</td>
+                    <td><input type="number" min="0" step="any" inputmode="decimal" value="${escapePilotHTML(raw)}" aria-label="المبلغ المسلم ${escapePilotHTML(sub.name || '')}" onchange="updatePreviousPaidDraft(${JSON.stringify(String(sub.id))},this.value)" style="width:115px;max-width:100%;height:36px;border:2px solid ${isChanged ? '#d97706' : '#0d9488'};border-radius:6px;text-align:center;background:${isChanged ? '#fffbeb' : '#f0fdfa'}"></td>
+                    <td style="font-weight:800;color:${arrears > 0 ? '#b91c1c' : '#15803d'}">${arrears.toLocaleString('en-US')}</td>
+                    <td>${isChanged ? '<span style="color:#b45309;font-weight:800">تعديل بانتظار الاعتماد</span>' : '<span style="color:#15803d">مطابق للسجل</span>'}</td>`;
+                tbody.appendChild(tr);
+            });
+            if (!subscribers.length) tbody.innerHTML = '<tr><td colspan="8">لا يوجد مشتركون في قاعدة البيانات.</td></tr>';
+            tfoot.innerHTML = `<tr><th colspan="3">الإجمالي</th><th>${totalDue.toLocaleString('en-US')}</th><th>${totalRecorded.toLocaleString('en-US')}</th><th>${totalDraftPaid.toLocaleString('en-US')}</th><th>${totalArrears.toLocaleString('en-US')} ريال</th><th>${changed} تعديل</th></tr>`;
+            const status = document.getElementById('previousPaidEntryStatus');
+            if (status) status.textContent = `عدد المشتركين: ${subscribers.length} — إجمالي المتأخرات المتوقعة بعد المراجعة: ${totalArrears.toLocaleString('en-US')} ريال — التعديلات غير المعتمدة: ${changed}.`;
+        }
+
+        function approvePreviousPaidEntries() {
+            const { year, month, cycle } = getSelectedPeriod();
+            const prev = getPrevPeriod(year, month, cycle);
+            const drafts = getPreviousPaidDraftBucket();
+            const changes = [];
+            const invalid = [];
+            (db.subscribers || []).forEach(sub => {
+                const raw = drafts[String(sub.id)];
+                if (raw == null || String(raw).trim() === '') { invalid.push(sub.name + ': مبلغ غير مدخل'); return; }
+                const amount = Number(raw);
+                if (!Number.isFinite(amount) || amount < 0) { invalid.push(sub.name + ': مبلغ غير صحيح'); return; }
+                const info = getPrevMonthInfo(year, month, cycle, sub.id);
+                if (Math.abs(amount - (Number(info.prevPaid) || 0)) > 0.000001) changes.push({sub, amount});
+            });
+            if (invalid.length) return alert('لم يتم الاعتماد. راجع القيم التالية:\n' + invalid.slice(0,10).join('\n'));
+            const totalSubscribers = (db.subscribers || []).length;
+            if (!confirm(`سيتم مراجعة ${totalSubscribers} مشتركاً، وتحديث ${changes.length} مبلغاً مختلفاً في سجلات الدورة السابقة (${getPeriodLabel(prev.year,prev.month,prev.cycle)})، ثم مزامنة المتأخرات إلى حسابات الدورة الحالية. لن تُحذف أي سجلات. هل تريد المتابعة؟`)) return;
+            createLocalSafetyBackup();
+            // اعتماد كل القيم المعروضة يضمن مزامنة المتأخرات حتى إن لم يحتج مبلغ المسلم إلى تعديل.
+            (db.subscribers || []).forEach(sub => updatePrevMonthPaid(sub.id, Number(drafts[String(sub.id)]) || 0));
+            delete db.previousPaidDrafts[getPeriodKey(year, month, cycle)];
+            saveDB();
+            renderPreviousPaidEntry();
+            renderMonthlyEntryTable();
+            renderMonthlyReport();
+            renderInvoicesPreview();
+            updateDashboardStats();
+            alert(`تمت مراجعة ${totalSubscribers} مشتركاً، واعتماد المبالغ وإعادة احتساب المتأخرات وترحيلها إلى حسابات الدورة الحالية بنجاح.`);
         }
 
         function updateFieldReadingSheet(subId, field, value) {
