@@ -4019,17 +4019,21 @@
             const firstRec = firstEntry ? firstEntry.rec : null;
             const firstTotals = firstEntry ? (firstEntry.kind === 'ledger' ? calculateBillingRecordTotals(firstRec) : calcRecordTotals(firstRec)) : null;
             const openingBalance = Math.max(0, Number(sub.openingBalance) || (firstTotals ? Number(firstTotals.arrears) || 0 : 0));
+            // قد يكون الرصيد الافتتاحي محفوظاً داخل متأخرات عدة دورات متتابعة.
+            // نفصله من كل دورة بالتتابع، ونخصص الدفعات له أولاً، حتى لا يظهر أو يُحسب أكثر من مرة.
+            const openingEmbeddedInArrears = !!(firstTotals && openingBalance > 0 &&
+                Number(firstTotals.arrears) >= openingBalance);
+            let openingRemaining = openingBalance;
             let openingPaid = 0;
-            if (firstEntry && firstTotals && openingBalance > 0) openingPaid = Math.min(openingBalance, Math.max(0, Number(firstTotals.paid) || 0));
-            let finalBalance = Math.max(0, openingBalance - openingPaid);
+            let openingRow = null;
+            let finalBalance = openingBalance;
 
-            // سطر افتتاحي مستقل. إذا كان المبلغ مخزناً في متأخرات أقدم دورة، نفصله هنا للعرض فقط.
+            // سطر افتتاحي واحد يمثل أصل المديونية القديمة.
             if (openingBalance > 0) {
-                const openingRow = document.createElement('tr');
+                openingRow = document.createElement('tr');
                 openingRow.style.background = '#fff8e8';
-                openingRow.innerHTML = `<td><strong>الرصيد الافتتاحي قبل أكتوبر 2026</strong></td><td>—</td><td>—</td><td>—</td><td>—</td><td>0</td><td>0</td><td><strong>${openingBalance.toLocaleString()}</strong></td><td><strong>${openingBalance.toLocaleString()}</strong></td><td style="color:var(--success);font-weight:700">${openingPaid.toLocaleString()}</td><td style="color:var(--danger);font-weight:800">${Math.max(0, openingBalance-openingPaid).toLocaleString()}</td><td>${escapePilotHTML(firstRec && firstRec.payDate ? firstRec.payDate : '-')}</td>`;
+                openingRow.innerHTML = `<td><strong>الرصيد الافتتاحي قبل أكتوبر 2026</strong></td><td>—</td><td>—</td><td>—</td><td>—</td><td>0</td><td>0</td><td><strong>${openingBalance.toLocaleString()}</strong></td><td><strong>${openingBalance.toLocaleString()}</strong></td><td style="color:var(--success);font-weight:700">0</td><td style="color:var(--danger);font-weight:800">${openingBalance.toLocaleString()}</td><td>-</td>`;
                 tbody.appendChild(openingRow);
-                totalPaid += openingPaid;
             }
 
             entries.forEach((entry, entryIndex) => {
@@ -4043,12 +4047,16 @@
                     const c = calcRecordTotals(rec);
                     prev=rec.prevRead; curr=rec.currRead; units=c.units; price=c.price; consumption=c.consumptionVal; other=c.other; arrears=c.arrears; due=c.totalDue; paid=c.paid; remaining=c.remaining; payDate=rec.payDate||'-';
                 }
-                // منع تكرار الرصيد الافتتاحي في أول دورة: نعرضه في السطر الافتتاحي فقط،
-                // ونوزع أي دفعة من أول سجل على الرصيد الافتتاحي أولاً ثم على رسوم الدورة.
-                if (entryIndex === 0 && openingBalance > 0) {
-                    arrears = Math.max(0, arrears - openingBalance);
-                    due = Math.max(0, due - openingBalance);
-                    paid = Math.max(0, paid - openingPaid);
+                // افصل الجزء الافتتاحي المحمول في هذه الدورة، إن كانت البيانات القديمة
+                // تحفظه داخل المتأخرات، ثم وجّه الدفعة إليه أولاً مرة واحدة فقط.
+                if (openingEmbeddedInArrears && openingRemaining > 0) {
+                    const openingPartInThisCycle = Math.min(openingRemaining, Math.max(0, arrears));
+                    arrears = Math.max(0, arrears - openingPartInThisCycle);
+                    due = Math.max(0, due - openingPartInThisCycle);
+                    const paidToOpening = Math.min(openingRemaining, Math.max(0, paid));
+                    openingPaid += paidToOpening;
+                    openingRemaining = Math.max(0, openingRemaining - paidToOpening);
+                    paid = Math.max(0, paid - paidToOpening);
                     remaining = Math.max(0, due - paid);
                 }
                 totalUnits += units; totalBilled += consumption + other; totalPaid += paid; finalBalance = remaining;
@@ -4056,6 +4064,15 @@
                 tr.innerHTML = `<td><strong>${escapePilotHTML(entry.label)}</strong></td><td>${prev}</td><td>${curr}</td><td>${units}</td><td>${price}</td><td>${consumption.toLocaleString()}</td><td>${other.toLocaleString()}</td><td>${arrears.toLocaleString()}</td><td><strong>${due.toLocaleString()}</strong></td><td style="color:var(--success);font-weight:700">${paid.toLocaleString()}</td><td style="color:var(--danger);font-weight:800">${remaining.toLocaleString()}</td><td>${escapePilotHTML(payDate)}</td>`;
                 tbody.appendChild(tr);
             });
+            if (openingRow) {
+                const cells = openingRow.cells;
+                cells[9].textContent = openingPaid.toLocaleString();
+                cells[10].textContent = openingRemaining.toLocaleString();
+                finalBalance = entries.length
+                    ? finalBalance + (openingEmbeddedInArrears ? openingRemaining : 0)
+                    : openingRemaining;
+                totalPaid += openingPaid;
+            }
             document.getElementById('stmtTotalUnits').innerText = totalUnits.toLocaleString();
             document.getElementById('stmtTotalBilled').innerText = (totalBilled + openingBalance).toLocaleString();
             document.getElementById('stmtTotalPaid').innerText = totalPaid.toLocaleString();
