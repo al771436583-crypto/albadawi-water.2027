@@ -1609,6 +1609,8 @@
 
     <script>
         const DB_KEY = 'albadawi_water_db_v1';
+        // تخزين مستقل لهوية المشروع حتى لا تعود إلى الافتراضي عند إعادة فتح التطبيق.
+        const BRAND_KEY = 'albadawi_water_branding_v1';
 
         const monthNames = [
             "", "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
@@ -1670,12 +1672,20 @@
                     } else {
                         throw new Error('بيانات قاعدة البيانات غير مكتملة');
                     }
+                    // تحميل الترويسة المحفوظة كما اختارها المستخدم، واستخدام الافتراضي للقيم غير الموجودة فقط.
                     db.settings = { ...defaultProjectHeader, ...(db.settings || {}) };
-                    db.settings.projectName = 'المثنى للمياه';
-                    db.settings.ownerLine = '';
-                    // اعتماد الاسم الرسمي الوحيد، مع إبقاء بيانات المشتركين والفواتير والقراءات كما هي.
-                    db.settings.projectName = 'المثنى للمياه';
-                    db.settings.ownerLine = '';
+                    // الأولوية لآخر ترويسة حفظها المستخدم؛ وإن لم توجد نسخة مستقلة نحتفظ بما في قاعدة البيانات الحالية.
+                    try {
+                        const savedBrand = localStorage.getItem(BRAND_KEY);
+                        if (savedBrand) {
+                            const brand = JSON.parse(savedBrand);
+                            if (brand && typeof brand === 'object') {
+                                ['projectName','countryLine','ownerLine','headerPhone','footerPhone','districtLine','neighborhoodLine'].forEach(k => {
+                                    if (typeof brand[k] === 'string') db.settings[k] = brand[k];
+                                });
+                            }
+                        }
+                    } catch (brandError) { console.warn('تعذر قراءة الترويسة المستقلة، سيتم استخدام إعدادات قاعدة البيانات.', brandError); }
                     db.settings.waTemplate = String(db.settings.waTemplate || defaultWaTemplate).replace(/^.*$/m, '💧 *المثنى للمياه*');
                     // بنية مستقلة للفترات الجديدة؛ لا تمس سجلات القراءات التاريخية.
                     db.billing = normalizeBillingConfig(db.billing);
@@ -1700,7 +1710,15 @@
         }
 
         function saveDB() {
+            // حفظ قاعدة البيانات كاملة بالمفتاح الأصلي دون تغييره.
             localStorage.setItem(DB_KEY, JSON.stringify(db));
+            // حفظ الاسم والترويسة في مفتاح مستقل لضمان بقائهما بعد إغلاق التطبيق وإعادة فتحه.
+            const s = db.settings || {};
+            const brand = {};
+            ['projectName','countryLine','ownerLine','headerPhone','footerPhone','districtLine','neighborhoodLine'].forEach(k => {
+                brand[k] = (typeof s[k] === 'string') ? s[k] : (defaultProjectHeader[k] || '');
+            });
+            localStorage.setItem(BRAND_KEY, JSON.stringify(brand));
         }
 
         const cycleNames = ["", "الدورة الأولى (1-15)", "الدورة الثانية (16-نهاية الشهر)"];
